@@ -212,6 +212,28 @@ struct SiriToolTests {
         #expect(await tool().answer { throw failure } == expected)
     }
 
+    @Test func answerWithLinkPassesBothThroughOnSuccess() async {
+        let link = AnswerLink(item: URL(string: "myapp://item/1")!, highlight: "330 metres")
+        let result = await tool().answer(linking: { ("It is 330 metres tall.", link) })
+        #expect(result.reply == "It is 330 metres tall.")
+        #expect(result.link == link)
+    }
+
+    @Test func answerWithLinkDropsTheLinkOnFailure() async {
+        let result = await tool().answer(linking: { throw URLError(.notConnectedToInternet) })
+        #expect(result.reply == ToolFailure.unreachable.reply(appName: Self.appName))
+        #expect(result.link == nil)
+    }
+
+    @Test func answerWithLinkDropsTheLinkOnTimeout() async {
+        let result = await tool(timeout: .milliseconds(100)).answer(linking: {
+            try await Task.sleep(for: .seconds(5))
+            return ("late", AnswerLink(item: URL(string: "myapp://item/1")!, highlight: nil))
+        })
+        #expect(result.reply == ToolFailure.timedOut.reply(appName: Self.appName))
+        #expect(result.link == nil)
+    }
+
     @Test func answerReturnsValue() async {
         #expect(await tool().answer { "Your cart has 3 products." } == "Your cart has 3 products.")
     }

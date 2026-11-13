@@ -51,6 +51,19 @@ public struct SiriTool: Sendable {
         }
     }
 
+    /// The operation's answer and a link to the item it came from, or the sentence Siri should say instead and no
+    /// link. Pass the link to `showAnswer(_:)` after returning the reply, so the app opens only when the tool worked.
+    public func answer(
+        linking operation: @escaping @Sendable () async throws -> (answer: String, link: AnswerLink?)
+    ) async -> (reply: String, link: AnswerLink?) {
+        do {
+            let result = try await run(operation)
+            return (result.answer, result.link)
+        } catch {
+            return (error.reply(appName: appName, overrides: replies), nil)
+        }
+    }
+
     static func classify(_ error: any Error, using custom: (any Error) -> ToolFailure?) -> ToolFailure {
         if let mapped = custom(error) { return mapped }
         if let failure = error as? ToolFailure { return failure }
