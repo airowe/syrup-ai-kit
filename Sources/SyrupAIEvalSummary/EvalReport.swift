@@ -9,10 +9,12 @@ public struct EvalRun: Sendable, Equatable, Codable {
     public let incomplete: Bool
     /// What the app's tool did in this run ("succeeded (served from cache) at …"), when the harness recorded it.
     public var outcome: String?
+    /// Whether the app was in the foreground after Siri answered, when the run asked from the home screen.
+    public var cameForward: Bool?
 
     public init(
         toolCalls: [String: Bool], reply: String?, intentsPassed: Bool, replyPassed: Bool, incomplete: Bool,
-        outcome: String? = nil
+        outcome: String? = nil, cameForward: Bool? = nil
     ) {
         self.toolCalls = toolCalls
         self.reply = reply
@@ -20,6 +22,7 @@ public struct EvalRun: Sendable, Equatable, Codable {
         self.replyPassed = replyPassed
         self.incomplete = incomplete
         self.outcome = outcome
+        self.cameForward = cameForward
     }
 
     public var passed: Bool { intentsPassed && replyPassed }

@@ -62,6 +62,7 @@ public enum SummaryFormatter {
             "reply check: \(run.replyPassed ? "pass" : "fail")",
         ]
         if let outcome = run.outcome { fields.append("outcome: \(outcome)") }
+        if let cameForward = run.cameForward { fields.append("came forward: \(cameForward ? "yes" : "no")") }
         if run.incomplete { fields.append("incomplete") }
         if run.answeredWithoutTool { fields.append("answered without calling the tool") }
         return fields

@@ -25,6 +25,12 @@ struct ExportFolder {
         entries.append(["exportedFileName": name, "suggestedHumanReadableName": "siri-ai-eval-outcome_\(UUID().uuidString).txt", "timestamp": timestamp])
     }
 
+    mutating func addForeground(_ text: String, at timestamp: Double) throws {
+        let name = "\(UUID().uuidString).txt"
+        try Data(text.utf8).write(to: url.appending(path: name))
+        entries.append(["exportedFileName": name, "suggestedHumanReadableName": "siri-ai-eval-foreground_\(UUID().uuidString).txt", "timestamp": timestamp])
+    }
+
     func writeManifest() throws {
         let manifest: [[String: Any]] = [["testIdentifier": testIdentifier, "attachments": entries]]
         try JSONSerialization.data(withJSONObject: manifest).write(to: url.appending(path: "manifest.json"))
@@ -69,6 +75,65 @@ struct ExportReaderTests {
         let reports = try ExportReader.reports(in: directory)
         #expect(reports.map(\.runs.count) == [5])
         #expect(reports[0].runs.allSatisfy { $0.outcome == nil })
+    }
+
+    static func run(passed: Bool = true) -> EvalRun {
+        EvalRun(toolCalls: ["FindInArticleIntent": passed], reply: "r", intentsPassed: passed, replyPassed: passed, incomplete: false)
+    }
+
+    @Test func pairsForegroundChecksWithRuns() {
+        let report = EvalReport(name: "From home", runs: [Self.run(), Self.run()])
+        let paired = ExportReader.paired(
+            [report], with: ["succeeded", "succeeded"],
+            foreground: [ForegroundCheck.cameForward, ForegroundCheck.stayedBehind]
+        )
+        #expect(paired[0].runs.map(\.cameForward) == [true, false])
+    }
+
+    @Test(arguments: [[], [ForegroundCheck.cameForward]])
+    func ignoresForegroundChecksThatDontLineUp(foreground: [String]) {
+        let report = EvalReport(name: "In app", runs: [Self.run(), Self.run()])
+        let paired = ExportReader.paired([report], with: [], foreground: foreground)
+        #expect(paired[0].runs.allSatisfy { $0.cameForward == nil })
+        #expect(paired[0].unmatchedOutcomes.isEmpty)
+    }
+
+    @Test func readsForegroundAttachmentsFromTheExport() throws {
+        var folder = try ExportFolder()
+        defer { folder.remove() }
+        let checks = [ForegroundCheck.cameForward, ForegroundCheck.cameForward, ForegroundCheck.stayedBehind,
+                      ForegroundCheck.cameForward, ForegroundCheck.cameForward]
+        for (index, check) in checks.enumerated() {
+            try folder.addForeground(check, at: Double(100 + index))
+        }
+        try folder.add(.cartWithIncomplete, at: 200)
+        try folder.writeManifest()
+
+        let report = try #require(try ExportReader.reports(in: folder.url).first)
+        #expect(report.runs.map(\.cameForward) == [true, true, false, true, true])
+    }
+
+    @Test func stayingBehindChangesNoVerdict() {
+        var stayed = Self.run()
+        stayed.cameForward = false
+        let report = EvalReport(name: "From home", runs: [stayed])
+        #expect(stayed.passed)
+        #expect(report.realPassRate == 1)
+        #expect(ExitPolicy.status(for: [report], failOn: .real) == 0)
+        #expect(ExitPolicy.status(for: [report], failOn: .any) == 0)
+    }
+
+    @Test(arguments: [(false, true), (true, true), (nil, false)] as [(Bool?, Bool)])
+    func cameForwardIsPrintedOnlyWhenChecked(cameForward: Bool?, printed: Bool) {
+        var run = Self.run()
+        run.outcome = "succeeded at 9:00:00 AM"
+        run.cameForward = cameForward
+        let fields = SummaryFormatter.fields(of: run)
+        #expect(fields.contains { $0.hasPrefix("came forward:") } == printed)
+        if let cameForward {
+            let outcomeIndex = try? #require(fields.firstIndex(of: "outcome: succeeded at 9:00:00 AM"))
+            #expect(fields[(outcomeIndex ?? 0) + 1] == "came forward: \(cameForward ? "yes" : "no")")
+        }
     }
 
     @Test func outcomeIsPrinted() throws {
