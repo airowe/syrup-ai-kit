@@ -5,11 +5,16 @@ import SyrupAIEvalSummary
 import SyrupAIKit
 import SiriEvaluations
 import Testing
+import XCTest
 
 public enum BeforeRun: Sendable {
     case none
     /// Wait after launch, for example for a cache to expire.
     case waitFor(Duration)
+    /// Ask Siri from the home screen: press Home after launch. After the run, the summary reports whether the app
+    /// came forward (reported only, never a failure). The app must show its tool outcome label on every screen,
+    /// for example in a window-level overlay, because the answer may open any screen.
+    case goHome
 }
 
 /// Runs each scenario through Siri against your app, recording what the app's tool did after every run.
@@ -61,10 +66,25 @@ public struct ToolEvaluation: Evaluation {
 
     public func subject(from sample: SiriScenario) async throws -> SiriScenarioSubject {
         try await harness.launchAndWaitUntilReady()
-        if case .waitFor(let duration) = before {
+        switch before {
+        case .none:
+            break
+        case .waitFor(let duration):
             try await Task.sleep(for: duration)
+        case .goHome:
+            await MainActor.run { XCUIDevice.shared.press(.home) }
+            try await Task.sleep(for: .seconds(2))
         }
         let subject = try await SiriService.run(scenario: sample)
+        if case .goHome = before {
+            try await Task.sleep(for: .seconds(4))
+            let check = await MainActor.run {
+                XCUIApplication(bundleIdentifier: harness.bundleIdentifier).state == .runningForeground
+                    ? ForegroundCheck.cameForward : ForegroundCheck.stayedBehind
+            }
+            print("[siri-ai-eval] foreground: \(check)")
+            Attachment.record(check, named: "\(ExportReader.foregroundAttachmentPrefix).txt")
+        }
         let outcome = await harness.lastToolOutcome() ?? "tool outcome missing"
         print("[siri-ai-eval] outcome: \(outcome)")
         Attachment.record(outcome, named: "\(ExportReader.outcomeAttachmentPrefix).txt")
