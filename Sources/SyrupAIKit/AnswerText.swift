@@ -36,8 +36,11 @@ public enum AnswerText {
     }
 
     /// The first piece of `sentence` that `count` finds exactly once on screen; nil when none is unique.
-    /// A piece found several times is skipped, so the highlight never lands somewhere other than the answer.
-    public static func firstUniqueMatch(of sentence: String, count: (String) async -> Int) async -> String? {
+    /// A piece found several times is skipped, which keeps the highlight off matches elsewhere on the page.
+    /// `count` runs on the caller's actor, so it can read main-actor views.
+    public static func firstUniqueMatch(
+        of sentence: String, isolation: isolated (any Actor)? = #isolation, count: (String) async -> Int
+    ) async -> String? {
         for piece in pieces(of: sentence) where await count(piece) == 1 {
             return piece
         }

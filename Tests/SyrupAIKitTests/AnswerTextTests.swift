@@ -42,4 +42,18 @@ struct AnswerTextTests {
     @Test func noHighlightWhenEveryPieceMatchesSeveralTimes() async {
         #expect(await AnswerText.firstUniqueMatch(of: "It is 330 metres tall") { _ in 4 } == nil)
     }
+
+    @MainActor
+    @Test func countsOnTheMainActorWithMainActorState() async {
+        let page = MainActorPage(text: "It is 330 metres tall")
+        let match = await AnswerText.firstUniqueMatch(of: "It is 330 metres tall") { page.count($0) }
+        #expect(match == "It is 330 metres tall")
+    }
+}
+
+@MainActor
+private final class MainActorPage {
+    let text: String
+    init(text: String) { self.text = text }
+    func count(_ piece: String) -> Int { text.components(separatedBy: piece).count - 1 }
 }
