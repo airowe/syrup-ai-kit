@@ -48,6 +48,18 @@ struct ToolOutcomeHistoryTests {
         #expect(log.summary.wholeMatch(of: /failed \(productId 99999\) at .+; succeeded at .+/) != nil)
     }
 
+    @Test func recordsTheShownHighlightAsItsOwnEntry() {
+        log.record("succeeded")
+        log.recordHighlight("330 metres (1,083")
+        #expect(log.calls.count == 2)
+        #expect(log.calls[1].hasPrefix("showed \"330 metres (1,083\" at "))
+    }
+
+    @Test func recordsNoHighlight() {
+        log.recordHighlight(nil)
+        #expect(log.last.hasPrefix("showed no highlight at "))
+    }
+
     @Test func clearEmptiesTheLog() {
         log.record("succeeded")
         log.clear()

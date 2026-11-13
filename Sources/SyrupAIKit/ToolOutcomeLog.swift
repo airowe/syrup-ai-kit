@@ -77,6 +77,12 @@ public struct ToolOutcomeLog: @unchecked Sendable {
         RunNotes.current?.add(detail)
     }
 
+    /// Records which piece of an answer sentence the app highlighted after opening an ``AnswerLink``, or nil when
+    /// it gave up. Call it once the highlight is on screen or abandoned; it's a separate entry from the tool call's.
+    public func recordHighlight(_ shown: String?) {
+        record(shown.map { "showed \"\($0)\"" } ?? "showed no highlight")
+    }
+
     func record(_ outcome: String, notes: [String] = []) {
         let detail = notes.isEmpty ? "" : " (\(notes.joined(separator: "; ")))"
         let call = "\(outcome)\(detail) at \(Date.now.formatted(date: .omitted, time: .standard))"
