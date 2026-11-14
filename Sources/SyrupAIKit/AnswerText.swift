@@ -17,20 +17,21 @@ public enum AnswerText {
         return found
     }
 
-    /// The strings to try highlighting, in order: the whole sentence, then windows of 8, 5, 3 and 2 words,
-    /// longest first, with the windows that contain a number before the others.
+    /// The strings to try highlighting, in order: the whole sentence, then every window of 8, 5, 3 or 2 words that
+    /// contains a number, then the other windows, each group longest first. Pages often split a number from the
+    /// words around it (unit templates, links, non-breaking spaces), so a short piece holding the number beats a
+    /// longer piece without it.
     public static func pieces(of sentence: String) -> [String] {
         let whole = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !whole.isEmpty else { return [] }
         let words = whole.split(whereSeparator: \.isWhitespace).map(String.init)
+        let windows = windowSizes.filter { $0 <= words.count }.flatMap { size in
+            (0...(words.count - size)).map { words[$0..<($0 + size)].joined(separator: " ") }
+        }
         var pieces = [whole]
-        for size in windowSizes where size <= words.count {
-            let windows = (0...(words.count - size)).map { words[$0..<($0 + size)].joined(separator: " ") }
-            let numbered = windows.filter(containsDigit)
-            let rest = windows.filter { !containsDigit($0) }
-            for window in numbered + rest where !pieces.contains(window) {
-                pieces.append(window)
-            }
+        for window in windows.filter(containsDigit) + windows.filter({ !containsDigit($0) })
+        where !pieces.contains(window) {
+            pieces.append(window)
         }
         return pieces
     }

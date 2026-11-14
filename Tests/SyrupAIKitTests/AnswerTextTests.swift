@@ -14,13 +14,29 @@ struct AnswerTextTests {
         #expect(AnswerText.sentence(containing: phrase, in: Self.text) == expected)
     }
 
-    @Test func piecesPutTheSentenceThenNumberedWindowsFirst() {
-        let pieces = AnswerText.pieces(of: "It is 330 metres tall")
+    @Test func piecesPutTheSentenceThenEveryNumberedWindowBeforeTheRest() {
+        let pieces = AnswerText.pieces(of: "It is 330 metres tall and very old")
         #expect(pieces == [
-            "It is 330 metres tall",
+            "It is 330 metres tall and very old",
+            "It is 330 metres tall", "is 330 metres tall and", "330 metres tall and very",
             "It is 330", "is 330 metres", "330 metres tall",
-            "is 330", "330 metres", "It is", "metres tall",
+            "is 330", "330 metres",
+            "metres tall and very old",
+            "metres tall and", "tall and very", "and very old",
+            "It is", "metres tall", "tall and", "and very", "very old",
         ])
+    }
+
+    @Test func highlightsTheNumberWhenThePageSplitsItFromTheSentence() async {
+        let sentence = "The tower is 330 metres (1,083\u{a0}ft) tall, about the same height as an 81-storey building."
+        let textNodes = [
+            "The tower is ", "330 metres (1,083", "\u{a0}", "ft)", " tall,", "[", "9", "]",
+            " about the same height as an 81-", "storey", " building.",
+        ]
+        let match = await AnswerText.firstUniqueMatch(of: sentence) { piece in
+            textNodes.filter { $0.localizedCaseInsensitiveContains(piece) }.count
+        }
+        #expect(match == "330 metres (1,083")
     }
 
     @Test(arguments: [("Paris.", ["Paris."]), ("", []), ("   ", [])])
