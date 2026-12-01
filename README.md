@@ -4,7 +4,7 @@
 
 Let Siri AI call your app's API, and prove on a real iPhone that it does.
 
-Apple's Siri AI Developer Preview (iOS 27.3 beta) lets people ask Siri about their orders, bookings or balances, or ask it to act, and Siri calls your app's tools. Syrup AI Kit is for iOS, Expo and React Native apps. It turns your existing API calls into Siri tools, and it tests them with Siri Evaluations on a device, telling real failures apart from runs that were cut short.
+Apple's Siri AI Developer Preview (iOS 27.3 beta) lets people ask Siri about their orders, bookings or balances, or ask it to act, and Siri calls your app's tools. Syrup AI Kit is for iOS, Expo and React Native apps, and for native Mac apps on macOS 27.3. It turns your existing API calls into Siri tools, and it tests them with Siri Evaluations on a device, telling real failures apart from runs that were cut short.
 
 Syrup AI Kit is not affiliated with or endorsed by Apple. Formerly SiriAIKit.
 
@@ -75,8 +75,9 @@ Other agents: `npx skills add airowe/syrup-ai-kit`.
 Step-by-step setup for the Mac, the iPhone, native and Expo apps, and the agent skills, with a checklist for coding agents: [INSTALL.md](INSTALL.md).
 
 - Xcode 27.3 beta, Swift 6.
-- `SyrupAIKit`: iOS 17 or later.
-- `SyrupAIEvalKit`: iOS 27.3 on a device. Apple's evaluation frameworks don't ship for the Simulator.
+- `SyrupAIKit`: iOS 17 or later, or macOS 15 or later. Tool code needs iOS 27.3 or macOS 27.3.
+- `SyrupAIEvalKit`: iOS 27.3 on a device, or macOS 27.3. Apple's evaluation frameworks don't ship for the Simulator.
+  On the Mac this hasn't been run against Siri yet; see [A native Mac app](INSTALL.md#2c-a-native-mac-app).
 - `siri-ai-eval`: macOS 15 or later.
 
 Add `https://github.com/airowe/syrup-ai-kit` in Xcode (File > Add Package Dependencies), or in `Package.swift`:
@@ -92,7 +93,7 @@ Until 1.0, minor versions may change the API, since Apple's Siri AI APIs are sti
 Apple's Siri AI Developer Preview limits who can try what you build. This is as of Apple's [announcement](https://developer.apple.com/news/?id=gdk2umrf) of November 3, 2026 and its [preview guide](https://developer.apple.com/documentation/appintents/siri-ai-developer-preview):
 
 - **Your own builds and internal TestFlight testers only.** The preview isn't available to external TestFlight testers or to apps from the App Store. Apple says App Store submission opens "in the spring".
-- **Devices that support Apple Intelligence**, on the 27.3 betas. This kit targets iOS; Apple also lists iPadOS, macOS and visionOS.
+- **Devices that support Apple Intelligence**, on the 27.3 betas. This kit targets iOS and macOS; Apple also lists iPadOS and visionOS.
 - **The device's language must be English, French, Japanese, Korean, Portuguese or Spanish.** Apple says more languages are coming.
 - **Not in the EU on iOS and iPadOS, and not for people under 13.**
 - **Siri AI has daily usage limits**, because it uses server-side models.
@@ -366,6 +367,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to send a change.
 ```bash
 swift test                     # SyrupAIKit, SyrupAIEvalKit and summary tests, on the Mac
 xcodebuild build -scheme SyrupAIEvalKit -destination 'generic/platform=iOS'
+xcodebuild build -scheme SyrupAIEvalKit -destination 'generic/platform=macOS'
 ```
 
 The tests run on the Mac rather than the Simulator, because booting the iOS 27.3 beta Simulator crash-looped its `identityservicesd`.

@@ -1,4 +1,4 @@
-#if os(iOS) && canImport(SiriEvaluations) && canImport(XCTest)
+#if (os(iOS) || os(macOS)) && canImport(SiriEvaluations) && canImport(XCTest)
 import Foundation
 import SyrupAIKit
 import XCTest
@@ -15,11 +15,19 @@ public enum ReadySignal: Sendable {
         }
     }
 
+    /// On macOS a static text's string is in its value rather than its label, so the signal checks both there.
     var predicate: NSPredicate {
+        #if os(macOS)
+        switch self {
+        case .label(_, let text): NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)
+        case .labelBegins(_, let text): NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", text, text)
+        }
+        #else
         switch self {
         case .label(_, let text): NSPredicate(format: "label CONTAINS %@", text)
         case .labelBegins(_, let text): NSPredicate(format: "label BEGINSWITH %@", text)
         }
+        #endif
     }
 }
 
@@ -29,7 +37,7 @@ public enum HarnessError: Error, Equatable {
 }
 
 /// Launches your app before each Siri run and reads back what its tool did.
-@available(iOS 27.3, *)
+@available(iOS 27.3, macOS 27.3, *)
 public struct SiriAppHarness: Sendable {
     public let bundleIdentifier: String
     public let readyWhen: ReadySignal
@@ -63,7 +71,7 @@ public struct SiriAppHarness: Sendable {
         let expectation = XCTNSPredicateExpectation(predicate: readyWhen.predicate, object: element)
         let seconds = TimeInterval(timeout.components.seconds)
         guard XCTWaiter().wait(for: [expectation], timeout: seconds) == .completed else {
-            throw HarnessError.notReady(label: element.exists ? element.label : "missing")
+            throw HarnessError.notReady(label: element.exists ? Self.text(of: element) : "missing")
         }
     }
 
@@ -73,7 +81,11 @@ public struct SiriAppHarness: Sendable {
         app.activate()
         let element = app.staticTexts[ToolOutcomeLog.accessibilityIdentifier]
         guard element.waitForExistence(timeout: 10) else { return nil }
-        return ToolOutcomeLog.outcome(fromLabel: element.label)
+        return ToolOutcomeLog.outcome(fromLabel: Self.text(of: element))
+    }
+
+    @MainActor private static func text(of element: XCUIElement) -> String {
+        StaticTextContent.text(label: element.label, value: element.value)
     }
 }
 #endif
