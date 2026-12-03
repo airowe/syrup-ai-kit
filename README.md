@@ -63,7 +63,7 @@ Keep your own networking. Syrup AI Kit adds what Siri needs on top:
 
 - **`SyrupAIKit`:** wraps the API code you already have in a Siri tool. It keeps to Siri's time budget, turns failures into sentences Siri can say, and records what each call did.
 - **`SyrupAIEvalKit`:** less setup for Siri Evaluations tests. It launches your app, waits until it's ready, runs a scenario several times, and records what your tool did in each run.
-- **`siri-ai-eval`:** a command-line tool that summarizes evaluation results and separates runs that were cut short from real failures.
+- **`syrup-ai-eval`:** a command-line tool that summarizes evaluation results and separates runs that were cut short from real failures.
 
 Using a coding agent? Install the skills and ask it to "make my app work with Siri AI":
 
@@ -82,7 +82,7 @@ Step-by-step setup for the Mac, the iPhone, native and Expo apps, and the agent 
 - `SyrupAIKit`: iOS 17 or later, or macOS 15 or later. Tool code needs iOS 27.3 or macOS 27.3.
 - `SyrupAIEvalKit`: iOS 27.3 on a device, or macOS 27.3. Apple's evaluation frameworks don't ship for the Simulator.
   On the Mac this hasn't been run against Siri yet; see [A native Mac app](INSTALL.md#2c-a-native-mac-app).
-- `siri-ai-eval`: macOS 15 or later.
+- `syrup-ai-eval`: macOS 15 or later.
 
 Add `https://github.com/airowe/syrup-ai-kit` in Xcode (File > Add Package Dependencies), or in `Package.swift`:
 
@@ -160,6 +160,10 @@ Siri then words the reply itself and can call another tool first. On a phone, Si
 - It stops waiting but doesn't cancel your code, so work like saving to a cache still finishes. Your code may keep running briefly after Siri has moved on.
 
 ### Showing what the tool did
+
+<img src="docs/tool-outcome.png" width="402" alt="The example app's screen: Ready, then Tool calls: none, then a suggested question to ask Siri.">
+
+*The example app on the Simulator, before any tool call. The "Tool calls" line is `ToolOutcomeView()`; each call's outcome replaces "none".*
 
 `SiriTool` records each call's outcome: "succeeded", "timed out", "unreachable" or "failed". Add details from your own code with `ToolOutcomeLog.standard.note("served from cache")`. They appear with the outcome, as in "succeeded (served from cache)". A note belongs to the `SiriTool` call whose code made it. Notes made outside a call, or after a call has timed out, are dropped.
 
