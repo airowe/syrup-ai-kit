@@ -3,7 +3,7 @@
 Siri AI tools need beta software end to end, so most of the setup is outside your project. Do it in this order:
 
 1. The Mac and the iPhone.
-2. The kit, in a native iOS app or in an Expo app.
+2. The kit, in a native iOS app, an Expo app or a native Mac app.
 3. The agent skills, if you use a coding agent.
 4. Check that it worked.
 
@@ -13,7 +13,7 @@ If you are a coding agent, follow [For coding agents](#for-coding-agents) at the
 
 | Need | Why |
 |---|---|
-| A Mac with **Xcode 27.3 beta** | The Siri AI Developer Preview APIs (`@AppIntent(.tool)`) are only in the iOS 27.3 SDK. |
+| A Mac with **Xcode 27.3 beta** | The Siri AI Developer Preview APIs (`@AppIntent(.tool)`) are only in the 27.3 SDKs. |
 | An **iPhone on iOS 27.3 beta** | Siri AI and Siri Evaluations don't run on the Simulator. |
 | On the iPhone: **Siri AI on**, **Developer Mode on**, and **Settings > Developer > Enable UI Automation on** | Siri Evaluations drives Siri through UI automation. |
 | An Apple Developer team signed in to Xcode | To install the app and the evaluation runner on the phone. |
@@ -81,6 +81,30 @@ Import `SyrupAIKit` the same way in every file in `app-intents/`. `init` writes 
 
 Never edit `ios/` by hand. Prebuild regenerates it, so change `app.json` or the plugin options instead. Your tools go in `app-intents/` as Swift files, and `expo-app-intents` compiles them into the app target. See the [plugin README](expo-plugin/README.md) for every option, and [docs/implementing-tools.md](docs/implementing-tools.md) for writing tools.
 
+## 2c. A native Mac app
+
+The same package works in a native macOS app. Apple's Siri AI Developer Preview, Siri Evaluations, the Evaluations framework and App Intents Testing are all listed for macOS 27.3 in Apple's documentation.
+
+You need a Mac on **macOS 27.3 beta** that supports Apple Intelligence, with Siri AI on, and Xcode 27.3 beta. The Mac you develop on can also be the one Siri runs on.
+
+- Link **`SyrupAIKit`** to the app target. It supports macOS 15 and later, and tool code needs macOS 27.3. `SiriTool`, `ToolOutcomeLog`, `EvalSwitch` and `ToolOutcomeView` work the same as on iOS.
+- Put `ToolOutcomeView()` (Debug builds only) and a ready label in the app's main window, as in the iOS example. Evaluations read both through UI automation, so the window has to be open when the app launches.
+- Link **`SyrupAIEvalKit`** to a **UI Testing Bundle** target. Apple's `SiriService.run(scenario:)` only works in a UI testing target.
+- Sign the app and the UI testing target with the same team. Apple says that on a Mac, every installed copy of the app must be signed by that team, or the scenario doesn't run. Delete stray copies, for example an old build in `/Applications`.
+- The first UI test run may ask you to let Xcode control the Mac (Accessibility or Automation). Allow it.
+
+Run the evaluations on the Mac itself:
+
+```bash
+xcodebuild test -project MyMacApp.xcodeproj -scheme MyMacAppEvals \
+  -destination 'platform=macOS' -allowProvisioningUpdates -resultBundlePath evals.xcresult
+swift run --package-path <syrup-ai-kit checkout> syrup-ai-eval summarize evals.xcresult --fail-on real
+```
+
+Siri speaks each reply, so keep the Mac awake and quiet while it runs.
+
+**Not yet verified on a Mac:** the kit's Mac support builds on Apple's documented availability. Nobody has run a Siri evaluation through it on macOS yet. If something fails, open an issue with the macOS and Xcode builds.
+
 ## 3. The agent skills
 
 The skills teach a coding agent the parts that are easy to get wrong:
@@ -110,7 +134,7 @@ Or copy the folders in [`skills/`](skills/) and [`expo-plugin/skills/`](expo-plu
 
 ## 4. Check that it worked
 
-**Native app:** build for the phone. In a file in the app target, `import SyrupAIKit` should compile.
+**Native app:** build for the phone, or for the Mac. In a file in the app target, `import SyrupAIKit` should compile.
 
 **Expo app**, after prebuild:
 

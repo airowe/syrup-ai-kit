@@ -1,4 +1,4 @@
-#if os(iOS) && canImport(SiriEvaluations) && canImport(XCTest)
+#if (os(iOS) || os(macOS)) && canImport(SiriEvaluations) && canImport(XCTest)
 import AppIntentsTesting
 import Evaluations
 import SyrupAIEvalSummary
@@ -13,7 +13,7 @@ public enum BeforeRun: Sendable {
 }
 
 /// Runs each scenario through Siri against your app, recording what the app's tool did after every run.
-@available(iOS 27.3, *)
+@available(iOS 27.3, macOS 27.3, *)
 public struct ToolEvaluation: Evaluation {
     /// The name you gave, tagged with `kind` unless it's `.required`, so `syrup-ai-eval summarize` can tell kinds apart.
     public let name: String

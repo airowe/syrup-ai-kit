@@ -2,7 +2,7 @@
 import PackageDescription
 
 let evaluationFrameworks: [LinkerSetting] = ["XCTest", "SiriEvaluations", "Evaluations", "AppIntentsTesting"]
-    .map { .linkedFramework($0, .when(platforms: [.iOS])) }
+    .map { .linkedFramework($0, .when(platforms: [.iOS, .macOS])) }
 
 let package = Package(
     name: "SyrupAIKit",

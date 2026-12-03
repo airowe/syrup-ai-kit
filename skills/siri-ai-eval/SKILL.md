@@ -10,7 +10,7 @@ license: MIT
 
 A Siri evaluation speaks a prompt to Siri on a real device and checks two things: which intents Siri called, and what Siri said. Siri varies between runs, so one pass proves little. A pass rate is only worth trusting when the checks can fail and you can see what the tool did in each run.
 
-Requirements: iOS 27.3 on a physical iPhone (the frameworks don't ship for the Simulator), a UI test target linking `SyrupAIEvalKit`, and the app showing `ToolOutcomeView()` in debug builds (see the siri-ai-tool skill). Without that view every run records "tool outcome missing".
+Requirements: iOS 27.3 on a physical iPhone (the frameworks don't ship for the Simulator) or a Mac on macOS 27.3 (run with `-destination 'platform=macOS'`; not yet verified against Siri), a UI test target linking `SyrupAIEvalKit`, and the app showing `ToolOutcomeView()` in debug builds (see the siri-ai-tool skill). Without that view every run records "tool outcome missing".
 
 Setup: add a UI Testing Bundle target (for example `ParcelPalEvals`) that targets the app, link `SyrupAIEvalKit` to it, and give it a shared scheme. Use test data you control, so the expected reply text is known.
 

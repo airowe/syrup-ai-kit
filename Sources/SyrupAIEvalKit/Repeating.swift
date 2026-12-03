@@ -1,7 +1,7 @@
-#if os(iOS) && canImport(SiriEvaluations) && canImport(XCTest)
+#if (os(iOS) || os(macOS)) && canImport(SiriEvaluations) && canImport(XCTest)
 import SiriEvaluations
 
-@available(iOS 27.3, *)
+@available(iOS 27.3, macOS 27.3, *)
 extension SiriScenarioLoader {
     /// The same scenario several times. Siri varies from run to run, so one passing run proves little.
     public static func repeating(times: Int, _ scenario: () -> SiriScenario) -> SiriScenarioLoader {
