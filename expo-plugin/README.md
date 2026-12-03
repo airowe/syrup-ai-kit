@@ -1,5 +1,9 @@
 # expo-syrup-ai-kit
 
+<img src="https://raw.githubusercontent.com/airowe/syrup-ai-kit/main/docs/demo.gif" width="540" alt="Siri answers three requests using Bluesky's own tools: it gives a live follower count, finds astronomy accounts, then asks to confirm before opening a profile.">
+
+*Siri's replies and the app are from an iPhone recording, edited for length; the captions are added. The demo is built on Bluesky's open-source app and isn't affiliated with or endorsed by Bluesky.*
+
 [![npm: expo-syrup-ai-kit](https://img.shields.io/npm/v/expo-syrup-ai-kit?label=expo-syrup-ai-kit)](https://www.npmjs.com/package/expo-syrup-ai-kit)
 
 The Expo plugin for Syrup AI Kit: Siri AI tools for Expo and React Native apps. Formerly `expo-siri-ai-kit`.
