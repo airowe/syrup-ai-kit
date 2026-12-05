@@ -291,6 +291,29 @@ swift run syrup-ai-eval summarize cart.xcresult [--json] [--fail-on any|real]
 
 It prints each run's tool calls, reply, intents check, reply check, recorded outcome, and whether the run was cut short ("the run ended before all of its results arrived").
 
+Here is the example app's report from an iPhone 16 Pro on Dec 5, 2026, cut down to one run per evaluation:
+
+```text
+Cart contents from the demo API, repeated
+  Run 1: GetCartIntent: yes | reply: "From SyrupAIKit Example: Your cart has 4 products, $13,037.88: Blue Frock, Generic Motorcycle, iPhone 6, Baseball Ball." | intents check: pass | reply check: pass | outcome: succeeded at 11:48:12 AM
+  Apple pass rate: 100%
+  Real pass rate: 100% (5 of 5 complete runs)
+
+Cart contents with a bad host [negative control]
+  Negative control: passes when the reply check fails. Reply check failed in 2 of 2 complete runs: as expected.
+  Run 1: GetCartIntent: yes | reply: "From SyrupAIKit Example: Couldn't reach SyrupAIKit Example right now." | intents check: pass | reply check: fail | outcome: unreachable at 11:49:28 AM
+  Apple pass rate: 0%
+  Real pass rate: 0% (0 of 2 complete runs)
+
+Cart contents without the app's name, repeated [informational]
+  Informational: not counted toward the exit status.
+  Run 1: GetCartIntent: yes | reply: "From SyrupAIKit Example: Your cart has 4 products, $13,037.88: Blue Frock, Generic Motorcycle, iPhone 6, Baseball Ball." | intents check: pass | reply check: pass | outcome: succeeded at 11:49:57 AM
+  Apple pass rate: 100%
+  Real pass rate: 100% (5 of 5 complete runs)
+```
+
+The negative control's 0% is the pass: its reply check failed in every run, as it should with a bad host. The informational evaluation scored 100% because someone had already said yes to Siri's "from now on" prompt on this phone.
+
 It also flags complete runs where the reply check passed but an expected tool wasn't called: "answered without calling the tool". Siri most likely answered from what your app indexed in Spotlight, so your tool's code never ran. Index only what identifies a record.
 
 Under a tagged evaluation's name it adds a line. An informational evaluation is never counted toward the exit status. A negative control passes only when the reply check failed in every run it counts. Under `--fail-on real`, that means every complete run, and at least one run must be complete. The JSON output has a `kind` field: `required`, `informational` or `negative control`.
