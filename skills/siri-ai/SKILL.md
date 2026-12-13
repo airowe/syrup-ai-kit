@@ -32,9 +32,9 @@ A vague request ("add Siri", "make it work with Siri AI") starts with discovery:
 
 Say this before writing code, so they don't expect more than Siri can do yet:
 
-- It needs Xcode 27.3 beta, and an iPhone that supports Apple Intelligence on the 27.3 beta.
+- It needs Xcode 27.3 or later, and an iPhone that supports Apple Intelligence on iOS 27.3 or later.
 - Tools reach only the developer's own builds and internal TestFlight testers; not external testers or the App Store.
-- Siri runs it in English, French, Japanese, Korean, Portuguese and Spanish, not in the EU on iOS, and not for people under 13.
+- Siri runs it only in the languages Siri AI supports (English, French, Japanese, Korean, Portuguese and Spanish, with more being added), not in the EU on iOS, and not for people under 13.
 
 ## Not covered here
 

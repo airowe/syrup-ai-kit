@@ -1,6 +1,6 @@
 # Installing Syrup AI Kit
 
-Siri AI tools need beta software end to end, so most of the setup is outside your project. Do it in this order:
+Siri AI tools need version 27.3 of Xcode and iOS, and a phone set up for testing, so most of the setup is outside your project. Do it in this order:
 
 1. The Mac and the iPhone.
 2. The kit, in a native iOS app, an Expo app or a native Mac app.
@@ -13,11 +13,11 @@ If you are a coding agent, follow [For coding agents](#for-coding-agents) at the
 
 | Need | Why |
 |---|---|
-| A Mac with **Xcode 27.3 beta** | The Siri AI Developer Preview APIs (`@AppIntent(.tool)`) are only in the 27.3 SDKs. |
-| An **iPhone on iOS 27.3 beta** | Siri AI and Siri Evaluations don't run on the Simulator. |
+| A Mac with **Xcode 27.3 or later** | The Siri AI Developer Preview APIs (`@AppIntent(.tool)`) are only in the 27.3 SDKs. |
+| An **iPhone on iOS 27.3 or later** | Siri AI and Siri Evaluations don't run on the Simulator. |
 | On the iPhone: **Siri AI on**, **Developer Mode on**, and **Settings > Developer > Enable UI Automation on** | Siri Evaluations drives Siri through UI automation. |
 | An Apple Developer team signed in to Xcode | To install the app and the evaluation runner on the phone. |
-| An iPhone that supports Apple Intelligence, set to English, French, Japanese, Korean, Portuguese or Spanish, outside the EU | Siri AI isn't available otherwise. |
+| An iPhone that supports Apple Intelligence, set to a [language Siri AI supports](README.md#who-can-use-your-tools-today), outside the EU | Siri AI isn't available otherwise. |
 
 Only you and your internal TestFlight testers can use the tools you build during the preview. External TestFlight testers and App Store users can't. The README's [Who can use your tools today](README.md#who-can-use-your-tools-today) has the details and Apple's sources.
 
@@ -33,12 +33,12 @@ xcrun --sdk iphoneos --show-sdk-version   # 27.3 or later
 In Xcode, choose File > Add Package Dependencies and enter `https://github.com/airowe/syrup-ai-kit`. Or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/airowe/syrup-ai-kit", .upToNextMinor(from: "0.4.0"))
+.package(url: "https://github.com/airowe/syrup-ai-kit", .upToNextMinor(from: "0.4.1"))
 ```
 
 - Link **`SyrupAIKit`** to the app target. It supports iOS 17 and later, and tool code needs iOS 27.3.
 - Link **`SyrupAIEvalKit`** to a UI Testing Bundle target. It's only needed for evaluations.
-- Before 1.0, minor versions may change the API, because Apple's APIs are in beta. That's why the requirement above is up to the next minor.
+- Before 1.0, minor versions may change the API, because Apple may still change its APIs during the preview. That's why the requirement above is up to the next minor.
 
 ## 2b. An Expo app
 
@@ -83,9 +83,9 @@ Never edit `ios/` by hand. Prebuild regenerates it, so change `app.json` or the 
 
 ## 2c. A native Mac app
 
-The same package works in a native macOS app. Apple's Siri AI Developer Preview, Siri Evaluations, the Evaluations framework and App Intents Testing are all listed for macOS 27.3 in Apple's documentation.
+The same package works in a native macOS app, from 0.4.1. Apple's Siri AI Developer Preview, Siri Evaluations, the Evaluations framework and App Intents Testing are all listed for macOS 27.3 in Apple's documentation.
 
-You need a Mac on **macOS 27.3 beta** that supports Apple Intelligence, with Siri AI on, and Xcode 27.3 beta. The Mac you develop on can also be the one Siri runs on.
+You need a Mac on **macOS 27.3 or later** that supports Apple Intelligence, with Siri AI on, and Xcode 27.3 or later. The Mac you develop on can also be the one Siri runs on.
 
 - Link **`SyrupAIKit`** to the app target. It supports macOS 15 and later, and tool code needs macOS 27.3. `SiriTool`, `ToolOutcomeLog`, `EvalSwitch` and `ToolOutcomeView` work the same as on iOS.
 - Put `ToolOutcomeView()` (Debug builds only) and a ready label in the app's main window, as in the iOS example. Evaluations read both through UI automation, so the window has to be open when the app launches.
@@ -130,7 +130,7 @@ The skills teach a coding agent the parts that are easy to get wrong:
 npx skills add airowe/syrup-ai-kit
 ```
 
-Or copy the folders in [`skills/`](skills/) and [`expo-plugin/skills/`](expo-plugin/skills/) into your agent's skills directory. For example, `~/.claude/skills/` for Claude Code, or `~/.agents/skills/` for agents that read that path. The npm package includes `skills/` from the release after 0.2.0; 0.2.0 doesn't have it, so copy the folders from the repository for now.
+Or copy the folders in [`skills/`](skills/) and [`expo-plugin/skills/`](expo-plugin/skills/) into your agent's skills directory. For example, `~/.claude/skills/` for Claude Code, or `~/.agents/skills/` for agents that read that path. The `expo-syrup-ai-kit` npm package also includes the two Expo skills, under `skills/`.
 
 ## 4. Check that it worked
 
@@ -164,7 +164,7 @@ For an Expo app, build the evaluations in Release. A Debug build loads its JavaS
 
 Follow these steps in order. Stop and ask the person at each **Ask** step, because those need their accounts, their phone or a decision only they can make.
 
-1. **Check the Mac.** Run `xcodebuild -version` and `xcrun --sdk iphoneos --show-sdk-version`. If the SDK is older than 27.3, **ask** the person to install Xcode 27.3 beta. It needs their Apple ID, so don't try to install it yourself.
+1. **Check the Mac.** Run `xcodebuild -version` and `xcrun --sdk iphoneos --show-sdk-version`. If the SDK is older than 27.3, **ask** the person to install Xcode 27.3 or later. It needs their Apple ID, so don't try to install it yourself.
 2. **Identify the project.** It's an Expo app if `package.json` has `expo` and there's an `app.json` or `app.config.*`; check the major version of `expo`. Otherwise it's a native app if there's an `.xcodeproj` or `Package.swift`.
 3. **Install the skills** for yourself if they're missing (section 3), then read the `expo-syrup-ai-kit` skill (Expo) or the `siri-ai-tool` skill (native) before changing anything.
 4. **Install the kit** (section 2a or 2b).
