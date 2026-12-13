@@ -1,5 +1,5 @@
 import Testing
-@testable import SyrupAIEvalKit
+@testable import SyrupAIEvalCore
 
 struct StaticTextContentTests {
     @Test func readsTheLabelWhenItHasText() {

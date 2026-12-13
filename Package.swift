@@ -14,11 +14,15 @@ let package = Package(
     ],
     targets: [
         .target(name: "SyrupAIKit"),
-        .target(name: "SyrupAIEvalKit", dependencies: ["SyrupAIKit", "SyrupAIEvalSummary"], linkerSettings: evaluationFrameworks),
+        .target(name: "SyrupAIEvalCore"),
+        .target(
+            name: "SyrupAIEvalKit", dependencies: ["SyrupAIKit", "SyrupAIEvalCore", "SyrupAIEvalSummary"],
+            linkerSettings: evaluationFrameworks
+        ),
         .target(name: "SyrupAIEvalSummary"),
         .executableTarget(name: "syrup-ai-eval", dependencies: ["SyrupAIEvalSummary"]),
         .testTarget(name: "SyrupAIKitTests", dependencies: ["SyrupAIKit"]),
-        .testTarget(name: "SyrupAIEvalKitTests", dependencies: ["SyrupAIEvalKit"]),
+        .testTarget(name: "SyrupAIEvalCoreTests", dependencies: ["SyrupAIEvalCore"]),
         .testTarget(name: "SyrupAIEvalSummaryTests", dependencies: ["SyrupAIEvalSummary"], resources: [.copy("Fixtures")]),
     ],
     swiftLanguageModes: [.v6]
