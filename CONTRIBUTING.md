@@ -9,8 +9,8 @@ Thanks for helping. Issues and pull requests are welcome, including small doc fi
 
 ## Setup
 
-- Xcode 27.3 beta and Swift 6 for the Swift package. Node 20 or later for the Expo plugin in `expo-plugin/`.
-- Running Siri Evaluations needs an iPhone on iOS 27.3 beta with Siri AI on: see [INSTALL.md](INSTALL.md). Most changes don't need one.
+- Xcode 27.3 or later and Swift 6 for the Swift package. Node 20 or later for the Expo plugin in `expo-plugin/`.
+- Running Siri Evaluations needs an iPhone on iOS 27.3 or later with Siri AI on: see [INSTALL.md](INSTALL.md). Most changes don't need one.
 
 ## Checks
 

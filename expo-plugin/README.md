@@ -56,7 +56,7 @@ SIRI_AI_PREVIEW=1 CP_CACHE_DIR="$PWD/.cp-cache" LANG=en_US.UTF-8 npx expo prebui
 ## Options
 
 ```json
-["expo-syrup-ai-kit", { "version": "0.4.0", "preview": true }]
+["expo-syrup-ai-kit", { "version": "0.4.1", "preview": true }]
 ```
 
 | Option | Default | What it does |
@@ -285,7 +285,7 @@ Install them with the other Syrup AI Kit skills, including `siri-ai`, the one to
 ## Requirements
 
 - Expo SDK 58 or later, with `expo-app-intents`.
-- Xcode 27.3 beta, and an iPhone on iOS 27.3 beta with Siri AI on, for the preview.
+- Xcode 27.3 or later, and an iPhone on iOS 27.3 or later with Siri AI on, for the preview.
 - Tools that answer Siri are written in Swift. Expo hasn't released a way for JavaScript to answer an intent yet.
 
 ## License

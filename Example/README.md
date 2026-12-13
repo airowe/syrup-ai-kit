@@ -4,7 +4,7 @@ A native iOS app with one Siri AI tool, `GetCartIntent`, which reads a public ca
 
 ## Run it
 
-You need Xcode 27.3 beta and an iPhone on iOS 27.3 beta with Siri AI on, Developer Mode on, and Settings > Developer > Enable UI Automation on. Siri Evaluations doesn't run on the Simulator.
+You need Xcode 27.3 or later and an iPhone on iOS 27.3 or later with Siri AI on, Developer Mode on, and Settings > Developer > Enable UI Automation on. Siri Evaluations doesn't run on the Simulator.
 
 1. Open `SyrupAIKitExample.xcodeproj`, choose your team for both targets, and run the app on your iPhone.
 2. When the app shows "Ready", ask Siri: "In SyrupAIKit Example, what's in my cart?"

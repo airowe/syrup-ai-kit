@@ -1,5 +1,5 @@
 import Testing
-@testable import SyrupAIEvalKit
+@testable import SyrupAIEvalCore
 
 struct ToolQuestionTests {
     static let appName = "SyrupAIKit Example"
