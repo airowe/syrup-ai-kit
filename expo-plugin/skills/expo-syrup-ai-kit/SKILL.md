@@ -33,6 +33,8 @@ SIRI_AI_PREVIEW=1 CP_CACHE_DIR="$PWD/.cp-cache" LANG=en_US.UTF-8 npx expo prebui
 
 With the preview on, the plugin adds the `SIRI_AI_PREVIEW` Swift condition and sets the **app target** to iOS 27.3. Without `SIRI_AI_PREVIEW=1` (or `["expo-syrup-ai-kit", { "preview": true }]`), tool code inside `#if SIRI_AI_PREVIEW` doesn't compile in, and Siri never sees the tool.
 
+Keep the preview out of App Store builds: it raises the deployment target to iOS 27.3, and App Store users can't use preview tools anyway. Prefer the `SIRI_AI_PREVIEW=1` variable over `"preview": true` in `app.json`, set it only in `eas.json` profiles for development and internal TestFlight, and don't submit those builds for review. Details: the plugin README's "Shipping to the App Store".
+
 Options: `version` (SyrupAIKit release, up to next minor; defaults to the tested one), `branch` (unreleased SyrupAIKit; not with `version`), `preview`, `evals`, `skills` (`{ "sourceDir": "siri-skills" }`: a folder of Apple App Skills, one folder per skill with only a `SKILL.md`; checked at prebuild and compiled into the app as `Skills.skillsbundle`).
 
 ## The evaluation target comes from the plugin
