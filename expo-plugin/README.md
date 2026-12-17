@@ -8,7 +8,7 @@
 
 The Expo plugin for Syrup AI Kit: Siri AI tools for Expo and React Native apps. Formerly `expo-siri-ai-kit`.
 
-Make your Expo or React Native app work with Siri AI. This Expo config plugin for [Syrup AI Kit](https://github.com/airowe/syrup-ai-kit) lets the Swift tools in your app use SyrupAIKit, and turns on the Siri AI Developer Preview code (iOS 27.3).
+Make your Expo or React Native app work with Siri AI. This Expo config plugin for [Syrup AI Kit](https://github.com/airowe/syrup-ai-kit) lets the Swift tools in your app use SyrupAIKit, and turns on the Siri AI Developer Preview code (iOS 27.3 or later).
 
 Using a coding agent? Install the [agent skills](#agent-skills) and ask it to "make my app work with Siri AI".
 
@@ -20,7 +20,7 @@ Not affiliated with or endorsed by Apple.
 - **With the preview on, it also:**
   - adds the `SIRI_AI_PREVIEW` Swift compilation condition, so `#if SIRI_AI_PREVIEW` code builds only with the 27.3 SDK;
   - lets `xcodebuild` add the `SIRI_AI_EVAL_SWITCHES` condition when you pass `SIRI_AI_EVAL_SWITCHES=YES`, for [negative controls](#negative-controls-in-an-expo-app);
-  - sets the app target's deployment target to iOS 27.3, which `@Property(title:description:)` requires. Pods keep their own targets.
+  - sets the app target's deployment target to iOS 27.3, which `@Property(title:description:)` requires. Pods keep their own targets. A build made with the preview on runs only on iOS 27.3 or later, so leave it off for App Store builds if you support older iOS.
 - **With `evals` set, adds a UI test target for Siri Evaluations** (see [Evaluation target](#evaluation-target)), so it survives `prebuild --clean`.
 - **With `skills` set, checks your Apple App Skills and adds them to the app as `Skills.skillsbundle`** (see [App Skills](#app-skills)).
 
@@ -56,7 +56,7 @@ SIRI_AI_PREVIEW=1 CP_CACHE_DIR="$PWD/.cp-cache" LANG=en_US.UTF-8 npx expo prebui
 ## Options
 
 ```json
-["expo-syrup-ai-kit", { "version": "0.4.1", "preview": true }]
+["expo-syrup-ai-kit", { "version": "0.4.2", "preview": true }]
 ```
 
 | Option | Default | What it does |

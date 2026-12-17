@@ -87,18 +87,19 @@ Step-by-step setup for the Mac, the iPhone, native and Expo apps, and the agent 
 Add `https://github.com/airowe/syrup-ai-kit` in Xcode (File > Add Package Dependencies), or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/airowe/syrup-ai-kit", from: "0.4.1")
+.package(url: "https://github.com/airowe/syrup-ai-kit", from: "0.4.2")
 ```
 
-Until 1.0, minor versions may change the API, since Apple may still change its Siri AI APIs during the preview. Pin with `.upToNextMinor(from: "0.4.1")` if you need stability.
+Until 1.0, minor versions may change the API, since Apple may still change its Siri AI APIs during the preview. Pin with `.upToNextMinor(from: "0.4.2")` if you need stability.
 
 ### Who can use your tools today
 
 Apple's Siri AI Developer Preview limits who can try what you build. This is as of Apple's [announcement](https://developer.apple.com/news/?id=gdk2umrf) of November 3, 2026 and its [preview guide](https://developer.apple.com/documentation/appintents/siri-ai-developer-preview):
 
-- **Your own builds and internal TestFlight testers only.** The preview isn't available to external TestFlight testers or to apps from the App Store. Apple says App Store submission opens "in the spring".
+- **Your own builds and internal TestFlight testers only.** Siri doesn't call your tools for external TestFlight testers or App Store users yet. Apple's announcement says the preview reaches customers "in a few months", with App Store submission opening "in the spring".
+- **You can still ship the tool code.** Apple's preview guide says the Siri AI tool API is additive: builds for external testers and the App Store can include `@AppIntent(.tool)` code, and the system ignores it there. From Xcode 27.3 the API no longer has a Beta label in Xcode or in Apple's documentation.
 - **Devices that support Apple Intelligence**, on 27.3 or later. This kit targets iOS and macOS; Apple also lists iPadOS and visionOS.
-- **The device's language must be one Siri AI supports:** English, French, Japanese, Korean, Portuguese or Spanish. Apple's announcement says Traditional Chinese, Norwegian, Turkish and Vietnamese are coming soon, and the 27.3 beta [added them](https://9to5mac.com/2026/11/03/ios-27-3-expands-siri-ai-to-these-new-languages/). This kit has only been tested in English.
+- **The device's language must be one Siri AI supports:** English, French, Japanese, Korean, Portuguese or Spanish. Apple's announcement says Traditional Chinese, Norwegian, Turkish and Vietnamese are coming soon, and 9to5Mac [reports](https://9to5mac.com/2026/12/08/ios-27-3-makes-siri-better-in-three-ways-heres-whats-new/) that iOS 27.3 adds them. This kit has only been tested in English.
 - **Not in the EU on iOS and iPadOS, and not for people under 13.**
 - **Siri AI has daily usage limits**, because it uses server-side models.
 - **Apple may change the App Intents API and Siri behaviour during the preview.**

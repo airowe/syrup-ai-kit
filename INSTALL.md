@@ -19,7 +19,7 @@ If you are a coding agent, follow [For coding agents](#for-coding-agents) at the
 | An Apple Developer team signed in to Xcode | To install the app and the evaluation runner on the phone. |
 | An iPhone that supports Apple Intelligence, set to a [language Siri AI supports](README.md#who-can-use-your-tools-today), outside the EU | Siri AI isn't available otherwise. |
 
-Only you and your internal TestFlight testers can use the tools you build during the preview. External TestFlight testers and App Store users can't. The README's [Who can use your tools today](README.md#who-can-use-your-tools-today) has the details and Apple's sources.
+Only you and your internal TestFlight testers can use the tools you build during the preview. External TestFlight testers and App Store users can't, though you can ship builds that include the tool code to them: the system ignores it there. The README's [Who can use your tools today](README.md#who-can-use-your-tools-today) has the details and Apple's sources.
 
 Check the Mac:
 
@@ -33,7 +33,7 @@ xcrun --sdk iphoneos --show-sdk-version   # 27.3 or later
 In Xcode, choose File > Add Package Dependencies and enter `https://github.com/airowe/syrup-ai-kit`. Or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/airowe/syrup-ai-kit", .upToNextMinor(from: "0.4.1"))
+.package(url: "https://github.com/airowe/syrup-ai-kit", .upToNextMinor(from: "0.4.2"))
 ```
 
 - Link **`SyrupAIKit`** to the app target. It supports iOS 17 and later, and tool code needs iOS 27.3.
