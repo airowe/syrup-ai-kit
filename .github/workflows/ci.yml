@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    name: Swift package
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest Xcode 27
+        run: |
+          xcode=$(ls -d /Applications/Xcode_27.*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - run: swift build
+      - run: swift test
+
+  expo-plugin:
+    name: Expo plugin
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: expo-plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: expo-plugin/package-lock.json
+      - run: npm ci
+      - run: npx tsc -p plugin --noEmit
+      - run: npm test

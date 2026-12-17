@@ -68,6 +68,26 @@ SIRI_AI_PREVIEW=1 CP_CACHE_DIR="$PWD/.cp-cache" LANG=en_US.UTF-8 npx expo prebui
 | `evals` | None | `{ "sourceDir": "siri-evals", "targetName": "MyAppEvals" }`. Adds a UI test target for Siri Evaluations. `targetName` defaults to `<AppName>Evals`. |
 | `skills` | None | `{ "sourceDir": "siri-skills" }`. A folder of Apple App Skills, one folder per skill holding a `SKILL.md`. Checked against Apple's rules and compiled into the app. |
 
+## Shipping to the App Store
+
+With the preview on, the plugin raises the app's deployment target to iOS 27.3, so a build made that way won't install on older iPhones. App Store users and external TestFlight testers can't use preview tools anyway (see [who can use your tools today](https://github.com/airowe/syrup-ai-kit#who-can-use-your-tools-today)). So keep the preview out of release builds:
+
+- Turn it on with `SIRI_AI_PREVIEW=1`, not `"preview": true` in `app.json`. Builds without the variable leave it off.
+- Set the variable only in the build profiles you test with. In `eas.json`:
+
+  ```json
+  {
+    "build": {
+      "development": { "developmentClient": true, "env": { "SIRI_AI_PREVIEW": "1" } },
+      "siri-preview": { "distribution": "store", "env": { "SIRI_AI_PREVIEW": "1" } },
+      "production": {}
+    }
+  }
+  ```
+
+- A build in TestFlight can later be submitted to the App Store. Use a profile like `siri-preview` above for internal testers, and don't submit those builds for review or give them to external testers.
+- Guard preview-only Swift with `#if SIRI_AI_PREVIEW`, as in [A first tool](#a-first-tool), so the app still builds with the preview off.
+
 ## Evaluation target
 
 `prebuild --clean` regenerates `ios/`, so a test target added in Xcode disappears. Keep the evaluation tests in a folder outside `ios/` and let the plugin add the target:
