@@ -155,6 +155,20 @@ After the expected answer followed the owner's decision and the fixtures were bu
 - Tests that involve dates freeze the clock and build their dates in local time.
 - In step 5B, an expected answer may change only to follow an owner's decision about how something is said, and the summary must say so.
 
+## Native Swift apps: Ice Cubes and NetNewsWire
+
+Two open-source SwiftUI apps: Ice Cubes (a Mastodon client, `98098b9`) and NetNewsWire (an RSS reader, `7eb61fc`). One agent per app and per round, given "make my app work with Siri AI", the skills, and the owner's answers in advance (keep the top five, yes to every job that doesn't need a phone). No builds or network.
+
+| Round | Skill | Tools picked | What went wrong |
+|---|---|---|---|
+| Baseline | Router sent native apps through steps 1 to 3 only | Ice Cubes: unread notifications, post, unread messages, followers. NetNewsWire: unread count, latest headlines, refresh, mark all read, starred count. | Both wrote whole tools with no tests, hidden behind `#if canImport(SyrupAIKit)`. No evaluations. Headlines took no feed name. |
+| v2 | `native-swift.md` added | Similar picks. NetNewsWire added unread count for a named feed. | No `#if canImport`, answers written as plain functions with tests. But Ice Cubes wrote intents without the package, so the app no longer built, and NetNewsWire wrote answers and tests together, and rejected mark all read because it needed extraction. |
+| v3 | Step 5 waits for step 4's stubs; no intents before the package; extraction isn't a reason to reject | Ice Cubes: post, latest notifications, unread messages, account stats, trending. NetNewsWire: unread count and latest headlines (both by feed or folder name), refresh, mark all read. | None of the earlier failures. Both stopped before the intents, since adding the package is the owner's project change, and said why. |
+
+In v3 every tool pointed at code that already runs without a screen: the shared account manager both apps start from the app delegate or `App` init, and calls the widgets already make. Both agents ran the Keychain and Spotlight checks and reported them with `file:line`, and both kept tool files out of folders an extension compiles.
+
+Not proven: nothing was compiled or run, so the answer tests are unrun, and no tool has been called by Siri.
+
 ## What's not proven
 
 - No tool from these apps ran on a device. Discovery is a proposal until an evaluation passes.
