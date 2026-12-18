@@ -21,7 +21,7 @@ Siri AI is Apple's Siri AI Developer Preview (iOS 27.3 SDK). An app joins it thr
 
 | The person wants | Expo / React Native | Native iOS |
 |---|---|---|
-| Siri in their app, and no tools are chosen yet | `siri-ai-discover` | `siri-ai-discover` steps 1 to 3, on the Swift code; skip `siri-tools.json` and the handlers |
+| Siri in their app, and no tools are chosen yet | `siri-ai-discover` | `siri-ai-discover`, which sends native apps to its `native-swift.md` |
 | To set up the kit or write a tool | `expo-syrup-ai-kit` | `siri-ai-tool` |
 | Proof that Siri calls the tool, or to read an evaluation | `siri-ai-eval` | `siri-ai-eval` |
 | Siri to chain several tools for one request (App Skills) | `siri-ai-discover`, then the plugin's `skills` option | Add a Skills Bundle to the app target in Xcode |

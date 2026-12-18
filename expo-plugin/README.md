@@ -10,7 +10,7 @@ The Expo plugin for Syrup AI Kit: Siri AI tools for Expo and React Native apps. 
 
 Make your Expo or React Native app work with Siri AI. This Expo config plugin for [Syrup AI Kit](https://github.com/airowe/syrup-ai-kit) lets the Swift tools in your app use SyrupAIKit, and turns on the Siri AI Developer Preview code (iOS 27.3 or later).
 
-Using a coding agent? Install the [agent skills](#agent-skills) and ask it to "make my app work with Siri AI".
+Not sure what Siri should do in your app? Install the [agent skills](#agent-skills) and ask your coding agent to "find the Siri AI tools my app should have". The `siri-ai-discover` skill reads your screens and data layer, proposes the three to five things people would ask Siri for, and waits for your answers. For each tool you keep, it writes the interface to `siri-tools.json`, a handler stub with a failing test, and an evaluation prompt, then offers to write the tool. See [Implementing the tools discovery proposes](#implementing-the-tools-discovery-proposes).
 
 Not affiliated with or endorsed by Apple.
 

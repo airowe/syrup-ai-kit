@@ -20,6 +20,10 @@ How a tool gets its answer is the app owners' decision. Their own code already k
 4. **Write the outputs** for the tools the owner kept.
 5. **Offer to implement them:** the extractions, the handlers, and a Swift tool that answers Siri today.
 
+## Native Swift apps
+
+If the app is written in Swift (an `.xcodeproj` or `Package.swift`, no React Native), read `native-swift.md`, next to this skill, now. Follow steps 1 to 3 below with its Swift notes, then its steps 4 and 5 instead of the ones here. The checks below are for Expo apps; it has its own.
+
 ## Before you start
 
 Check three things and put them at the top of the report. None of them stops discovery, but they decide what step 5 can offer.

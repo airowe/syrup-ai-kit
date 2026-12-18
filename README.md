@@ -6,11 +6,36 @@
 
 [![npm: expo-syrup-ai-kit](https://img.shields.io/npm/v/expo-syrup-ai-kit?label=expo-syrup-ai-kit)](https://www.npmjs.com/package/expo-syrup-ai-kit)
 
-Let Siri AI call your app's API, and prove on a real iPhone that it does.
+Find what Siri should do in your app, let Siri AI call your app's API, and prove on a real iPhone that it does.
 
-Apple's Siri AI Developer Preview (iOS 27.3) lets people ask Siri about their orders, bookings or balances, or ask it to act, and Siri calls your app's tools. Syrup AI Kit is for iOS, Expo and React Native apps, and for native Mac apps on macOS 27.3. It turns your existing API calls into Siri tools, and it tests them with Siri Evaluations on a device, telling real failures apart from runs that were cut short.
+Apple's Siri AI Developer Preview (iOS 27.3) lets people ask Siri about their orders, bookings or balances, or ask it to act, and Siri calls your app's tools. Syrup AI Kit is for iOS, Expo and React Native apps, and for native Mac apps on macOS 27.3. Its discovery skill reads your app and proposes the tools people would ask Siri for. The kit turns your existing API calls into those tools, and tests them with Siri Evaluations on a device, telling real failures apart from runs that were cut short.
 
 Syrup AI Kit is not affiliated with or endorsed by Apple. Formerly SiriAIKit.
+
+## Find your app's Siri tools
+
+Not sure what Siri should do in your app? Ask your coding agent. The `siri-ai-discover` skill reads your app's screens and its data layer, and proposes the three to five things people would ask Siri for without opening the app: their own live state ("how many unread notifications do I have?") and single actions ("post this"). It works on Expo, React Native and native Swift apps.
+
+```
+/plugin marketplace add airowe/syrup-ai-kit
+/plugin install syrup-ai-kit@syrup-ai-kit
+```
+
+Then ask: "Find the Siri AI tools my app should have." Other agents: `npx skills add airowe/syrup-ai-kit`.
+
+It shows you a shortlist and waits for your answers before it writes anything. For each tool you keep, you get:
+
+- **The code it calls**, with its `file:line`, and whether that code can run without a screen, since Siri may launch your app in the background. If the logic lives only in a view, it names the function to pull out.
+- **The tool's interface:** name, description and parameters, worded for how Siri chooses a tool.
+- **A failing test for the spoken answer**, and a stub that throws until you write it.
+- **An evaluation prompt** and what the reply must contain, to prove the tool on a phone with Siri Evaluations.
+- **App Skills** for requests that need several tools in a row.
+
+Then it offers to write the tools, one job at a time.
+
+**It picks what people want, not what's easy to call.** On Bluesky's open-source app, an agent without the skill proposed profile counts, a post lookup and trending topics, and one of its tools read a field the API doesn't return. With the skill, it put unread notifications and posting first, each pointing at the code that already does it. The method and results are in [docs/spikes/discovery.md](docs/spikes/discovery.md).
+
+Discovery is a proposal: a tool counts once a Siri Evaluation passes on a phone.
 
 ## Expo in three steps
 
@@ -19,7 +44,7 @@ Syrup AI Kit is not affiliated with or endorsed by Apple. Formerly SiriAIKit.
    npx expo install expo-syrup-ai-kit expo-app-intents
    npx expo-app-intents init --examples minimal
    ```
-2. Describe a tool that calls your API in `siri-tools.json`, and add `["expo-syrup-ai-kit", { "tools": "./siri-tools.json" }]` after `"expo-app-intents"` in your `app.json` plugins:
+2. Describe a tool that calls your API in `siri-tools.json` ([discovery](#find-your-apps-siri-tools) can propose the tools for you), and add `["expo-syrup-ai-kit", { "tools": "./siri-tools.json" }]` after `"expo-app-intents"` in your `app.json` plugins:
    ```json
    {
      "tools": [
@@ -381,7 +406,7 @@ SiriAIKit is now Syrup AI Kit, and 0.3.0 is the first release under the new name
 
 ## Agent skills
 
-Syrup AI Kit ships skills that teach coding agents to build and test Siri AI tools: `siri-ai-tool`, `siri-ai-eval`, `expo-syrup-ai-kit` and `siri-ai-discover`. They cover the checks agents miss without them, such as answers left in the Spotlight index. `siri-ai-discover` chooses which tools an app should have.
+Syrup AI Kit ships skills that teach coding agents to find, build and test Siri AI tools: `siri-ai-discover`, `siri-ai-tool`, `siri-ai-eval` and `expo-syrup-ai-kit`. `siri-ai-discover` chooses which tools an app should have, in Expo, React Native and native Swift apps (see [Find your app's Siri tools](#find-your-apps-siri-tools)). The others cover the checks agents miss without them, such as answers left in the Spotlight index.
 
 In Claude Code:
 
