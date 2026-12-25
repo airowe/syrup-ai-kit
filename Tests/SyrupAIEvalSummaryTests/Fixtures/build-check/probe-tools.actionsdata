@@ -1,0 +1,154 @@
+{
+  "actions": {
+    "GetBalanceIntent": {
+      "identifier": "GetBalanceIntent",
+      "title": {
+        "key": "Get Balance"
+      },
+      "descriptionMetadata": {
+        "descriptionText": {
+          "key": "Tells the person their account balance."
+        }
+      },
+      "systemProtocols": [
+        "com.apple.link.systemProtocol.Cancellable",
+        "com.apple.link.systemProtocol.ToolIntent"
+      ],
+      "outputFlags": 0,
+      "outputType": {
+        "primitive": {
+          "wrapper": {
+            "typeIdentifier": 0
+          }
+        }
+      },
+      "parameters": []
+    },
+    "GetCartIntent": {
+      "identifier": "GetCartIntent",
+      "title": {
+        "key": "Get Cart"
+      },
+      "descriptionMetadata": {
+        "descriptionText": {
+          "key": "Tells the person what is in their shopping cart and what it costs."
+        }
+      },
+      "systemProtocols": [
+        "com.apple.link.systemProtocol.ToolIntent"
+      ],
+      "outputFlags": 4,
+      "outputType": {
+        "primitive": {
+          "wrapper": {
+            "typeIdentifier": 0
+          }
+        }
+      },
+      "parameters": []
+    },
+    "GetCartTotalIntent": {
+      "identifier": "GetCartTotalIntent",
+      "title": {
+        "key": "Get Cart Total"
+      },
+      "descriptionMetadata": {
+        "descriptionText": {
+          "key": "Gives the total cost of one shopping cart in dollars."
+        }
+      },
+      "systemProtocols": [
+        "com.apple.link.systemProtocol.ToolIntent"
+      ],
+      "outputFlags": 0,
+      "outputType": {
+        "primitive": {
+          "wrapper": {
+            "typeIdentifier": 0
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "cartId",
+          "parameterDescription": {
+            "key": "The cart number, like 1."
+          }
+        }
+      ]
+    },
+    "GetQuoteIntent": {
+      "identifier": "GetQuoteIntent",
+      "title": {
+        "key": "Get Quote of the Day"
+      },
+      "systemProtocols": [],
+      "outputFlags": 4,
+      "parameters": []
+    },
+    "RefreshCartIntent": {
+      "identifier": "RefreshCartIntent",
+      "title": {
+        "key": "Refresh Cart"
+      },
+      "systemProtocols": [
+        "com.apple.link.systemProtocol.ToolIntent"
+      ],
+      "outputFlags": 0,
+      "parameters": [
+        {
+          "name": "cartId"
+        }
+      ]
+    },
+    "SearchProductsIntent": {
+      "identifier": "SearchProductsIntent",
+      "title": {
+        "key": "Search Products"
+      },
+      "descriptionMetadata": {
+        "descriptionText": {
+          "key": "Searches the store's catalog and says how many products match."
+        }
+      },
+      "systemProtocols": [
+        "com.apple.link.systemProtocol.ToolIntent"
+      ],
+      "outputFlags": 4,
+      "outputType": {
+        "primitive": {
+          "wrapper": {
+            "typeIdentifier": 0
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "query",
+          "parameterDescription": {
+            "key": "What to search the catalog for, like \"phone case\"."
+          }
+        },
+        {
+          "name": "limit"
+        }
+      ]
+    },
+    "StartWorkoutIntent": {
+      "identifier": "StartWorkoutIntent",
+      "title": {
+        "key": "Start Workout"
+      },
+      "descriptionMetadata": {
+        "descriptionText": {
+          "key": "Starts a workout in the app."
+        }
+      },
+      "systemProtocols": [
+        "com.apple.link.systemProtocol.ToolIntent"
+      ],
+      "outputFlags": 4,
+      "parameters": []
+    }
+  }
+}

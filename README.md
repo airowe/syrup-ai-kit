@@ -88,7 +88,7 @@ Keep your own networking. Syrup AI Kit adds what Siri needs on top:
 
 - **`SyrupAIKit`:** wraps the API code you already have in a Siri tool. It keeps to Siri's time budget, turns failures into sentences Siri can say, and records what each call did.
 - **`SyrupAIEvalKit`:** less setup for Siri Evaluations tests. It launches your app, waits until it's ready, runs a scenario several times, and records what your tool did in each run.
-- **`syrup-ai-eval`:** a command-line tool that summarizes evaluation results and separates runs that were cut short from real failures.
+- **`syrup-ai-eval`:** a command-line tool that summarizes evaluation results, separates runs that were cut short from real failures, and lists the tools Siri will see in a built app.
 
 Using a coding agent? Install the skills and ask it to "make my app work with Siri AI":
 
@@ -105,7 +105,7 @@ Step-by-step setup for the Mac, the iPhone, native and Expo apps, and the agent 
 
 - Xcode 27.3 or later, Swift 6.
 - `SyrupAIKit`: iOS 17 or later, or macOS 15 or later. Tool code needs iOS 27.3 or macOS 27.3.
-- `SyrupAIEvalKit`: iOS 27.3 on a device, or macOS 27.3. Apple's evaluation frameworks don't ship for the Simulator.
+- `SyrupAIEvalKit`: iOS 27.3 on a device, or macOS 27.3. On the iOS 27.3 Simulator only [tool checks](#run-a-tool-on-the-simulator) work, because Apple's Siri Evaluations framework doesn't ship for it.
   Mac support starts in 0.4.1 and hasn't been run against Siri yet; see [A native Mac app](INSTALL.md#2c-a-native-mac-app).
 - `syrup-ai-eval`: macOS 15 or later.
 
@@ -135,16 +135,20 @@ Link `SyrupAIKit` to your app target and `SyrupAIEvalKit` to your UI test target
 
 ## Wrapping your API code in a tool
 
+<!-- docs/snippets/FirstTool.swift -->
 ```swift
+import AppIntents
 import SyrupAIKit
 
 private let tool = SiriTool(appName: "Sample App") { error in
     (error as? MyAPIError) == .serverDown ? .unreachable : nil
 }
 
+@available(iOS 27.3, macOS 27.3, visionOS 27.3, *)
 @AppIntent(.tool)
 struct GetCartIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Cart"
+    static let description = IntentDescription("Says what is in the person's cart and what it costs.")
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         let answer = await tool.answer { describe(try await MyAPI.shared.cart()) }
@@ -152,6 +156,8 @@ struct GetCartIntent: AppIntent {
     }
 }
 ```
+
+The `@available` line lets the tool compile in an app that targets iOS 17 or later. If your app targets 27.3, leave it out. Siri calling the tool from an app with an older deployment target hasn't been run on a phone yet.
 
 `answer` returns your string, or the sentence Siri should say instead. Use `run` when you need the value itself. It throws a `ToolFailure`, and `failure.reply(appName:)` gives the sentence.
 
@@ -191,11 +197,25 @@ Siri then words the reply itself and can call another tool first. On a phone, Si
 
 *The example app on the Simulator, before any tool call. The "Tool calls" line is `ToolOutcomeView()`; each call's outcome replaces "none".*
 
+Each call reads like this: "succeeded (served from cache) at 3:01:22 PM [GetCartIntent 0.4 s]". The bracket holds the tool's name and how long it took. In debug builds it also holds the kind of error, as in "[GetCartIntent 0.0 s, NSURLErrorDomain -1003]", and never the error's message or a URL. The name is the file the call was made from. Pass `named:` to `answer` or `run` to choose another.
+
 `SiriTool` records each call's outcome: "succeeded", "timed out", "unreachable" or "failed". Add details from your own code with `ToolOutcomeLog.standard.note("served from cache")`. They appear with the outcome, as in "succeeded (served from cache)". A note belongs to the `SiriTool` call whose code made it. Notes made outside a call, or after a call has timed out, are dropped.
 
 The log keeps every call since it was last cleared, oldest first, so a run where Siri chains tools shows each one: "failed (productId 99999) at 3:01:40 PM; succeeded at 3:01:50 PM". SyrupAIEvalKit launches the app with `ToolOutcomeLog.clearArgument` before every run, which empties the log, so each run shows only its own calls. Outside evaluations the log keeps the newest 20 calls and says how many older ones it dropped.
 
 Add `ToolOutcomeView()` (debug builds only) to your app so evaluations can read it. If you build your own view, show `ToolOutcomeLog.label()` with the accessibility identifier `ToolOutcomeLog.accessibilityIdentifier`. To show the calls some other way, use `ToolOutcomeLog.standard.summary`; `last` holds only the newest call, so a run that chains tools would report only its final call.
+
+### Getting every call in your own code
+
+Pass `onCall` to send each call to your own logs or analytics:
+
+```swift
+private let tool = SiriTool(appName: "Sample App", onCall: { call in
+    logger.info("\(call.tool) \(call.outcome) in \(call.seconds) s")
+})
+```
+
+`SiriTool` gives it a `ToolCall` once per call, before Siri gets the answer, so it must return at once. Hand slow work to a `Task`. `ToolCall.error` is the whole error as text, so it may hold private data such as a URL with a token in it. The outcome log never stores it.
 
 ## Tools that need the person to be signed in
 
@@ -218,6 +238,78 @@ The example app uses a public API with no sign-in, so none of this has been test
 - **Save tokens a locked phone can read.** Siri can run your tool while the phone is locked. A Keychain item saved with `kSecAttrAccessibleWhenUnlocked`, the default in some secure-storage libraries, can't be read then, and the tool fails. Only `kSecAttrAccessibleAfterFirstUnlock` and `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` can be read while the phone is locked.
 - **Index what identifies a record (id, name, synonyms), never the answer the tool exists to give.** Otherwise Siri answers from the Spotlight index instead of calling your tool.
 - **Siri asks once before it sends unnamed requests to your app.** The first time a request doesn't name the app, Siri replies "I can help you with requests like that in <App> from now on. Is that OK?" and calls no tool. After one yes, that device sends such requests straight to your tool, without asking again. Name the app in required evaluations so they don't depend on whether the phone has said yes.
+
+## Check before you need a phone
+
+Most tool bugs have nothing to do with which tool Siri picks. Two checks find them on the Mac. Both need the release after 0.4.2.
+
+| Check | What it finds | What it can't show |
+|---|---|---|
+| `syrup-ai-eval check` on a built app | A tool that compiled out, a missing description, a tool Siri won't chain | Whether the tool works |
+| A tool check on the Simulator | A failing API call, a wrong answer | Whether Siri picks the tool, or what Siri says |
+| A Siri evaluation on a phone | Whether Siri calls the tool and says its answer | |
+
+### Read the built app
+
+```bash
+xcodebuild build -project MyApp.xcodeproj -scheme MyApp \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+swift run --package-path <syrup-ai-kit checkout> syrup-ai-eval check \
+  build/Build/Products/Debug-iphonesimulator/MyApp.app --expect GetCartIntent
+```
+
+It lists each tool with its description, its parameters, whether it speaks its answer and whether it returns a value. Then it lists the problems it found and the findings of Apple's `sirimetadataanalyzer`, which comes with Xcode 27.3:
+
+```text
+1 tool for Siri in SyrupAIKitExample.app
+
+GetCartIntent: Get Cart
+  Description: Tells the person what is in their shopping cart and what it costs.
+  Parameters: none
+  Speaks its answer: yes, so Siri will not chain it
+  Returns a value: yes
+
+Problems: none
+
+Apple's findings: none
+```
+
+- `--expect A,B`: fails when one of these intents is missing or isn't a tool.
+- `--tools siri-tools.json`: expects the intent of every entry in an Expo app's declaration.
+- `--strict`: also fails on any of Apple's findings.
+
+A text that only a string catalog holds shows as its key, such as `cart.title`.
+
+**Exit codes:** 0 no problem; 1 problems; 2 the app couldn't be checked, or `--strict` was set and Apple's analyzer gave no findings to read; 64 bad usage.
+
+### Run a tool on the Simulator
+
+`runTool` runs one tool in your app directly, without Siri:
+
+```swift
+import SyrupAIEvalKit
+import Testing
+
+private let harness = SiriAppHarness(
+  bundleIdentifier: "com.example.myapp",
+  readyWhen: .labelBegins("app-status", with: "Ready")
+)
+
+@Suite(.serialized)
+struct ToolChecks {
+  @Test func cartToolAnswers() async throws {
+    let run = try await harness.runTool("GetCartIntent")
+    #expect(run.value?.contains("Motorcycle") == true)
+    #expect(run.outcome?.hasPrefix("succeeded") == true)
+  }
+}
+```
+
+Put it in your UI test target and run `xcodebuild test` on an iOS 27.3 Simulator. Pass parameters by name: `harness.runTool("SearchProductsIntent", ["query": "milk"])`. `run.value` is the string the tool returned. `run.outcome` is what `ToolOutcomeView()` showed for this run.
+
+- **It really performs the tool.** A direct run accepts `requestConfirmation` by itself, so a tool that writes really writes. Don't check a tool that changes something unless the app is using test data.
+- **Put Siri evaluations in the same target behind `#if canImport(SiriEvaluations)`.** Apple doesn't ship that framework for the Simulator.
+- **One set of switches per test process on the Simulator.** A check that turns on an `EvalSwitch` after another launch throws `ToolCheckError.switchesDiffer`. Run that suite in its own `xcodebuild test -only-testing:` call. The [example](Example/README.md#check-the-tool-on-the-simulator) shows how.
 
 ## Testing with Siri Evaluations
 
@@ -338,11 +430,18 @@ Cart contents without the app's name, repeated [informational]
   Real pass rate: 100% (5 of 5 complete runs)
 ```
 
+This report is from 0.4. Newer versions also say in the control's line whether the tool ran and failed.
+
 The negative control's 0% is the pass: its reply check failed in every run, as it should with a bad host. The informational evaluation scored 100% because someone had already said yes to Siri's "from now on" prompt on this phone.
 
-It also flags complete runs where the reply check passed but an expected tool wasn't called: "answered without calling the tool". Siri most likely answered from what your app indexed in Spotlight, so your tool's code never ran. Index only what identifies a record.
+It also flags complete runs where the reply check passed but an expected tool wasn't called: "answered without calling the tool". Siri most likely answered from what your app indexed in Spotlight, so your tool's code never ran. Index only what identifies a record. If the app logged a call in that run, the line says "expected call not recorded, but a tool of the app ran" instead.
 
-Under a tagged evaluation's name it adds a line. An informational evaluation is never counted toward the exit status. A negative control passes only when the reply check failed in every run it counts. Under `--fail-on real`, that means every complete run, and at least one run must be complete. The JSON output has a `kind` field: `required`, `informational` or `negative control`.
+Two more lines point at runs that prove nothing:
+
+- **"did not start":** the app crashed or never showed its ready signal, so Siri was never asked. The run is left out of the real pass rate, and the evaluation fails.
+- **"failed, and no evaluation result shows why":** a failed tool check, a test that stopped before Siri answered, or a test whose evaluations all pass but something else in it failed. It counts as a failure. For a parameterized test, the line names the argument.
+
+Under a tagged evaluation's name it adds a line. An informational evaluation is never counted toward the exit status. A negative control passes only when the reply check failed in every run it counts. Under `--fail-on real`, that means every complete run, and at least one run must be complete. When the outcomes were recorded, its line also says whether the tool ran and failed. If neither Siri nor `SiriTool` recorded a call, the control proves nothing and fails. The JSON output has a `kind` field: `required`, `informational` or `negative control`. Three optional fields appear when they apply: `controlProof` (`toolFailed`, `toolRan` or `toolNeverRan`), `failure` and, on a run that didn't start, `error`.
 
 It prints two pass rates:
 
@@ -351,8 +450,8 @@ It prints two pass rates:
 
 **Exit codes:**
 - 0: everything passed.
-- 1: a run failed. With `--fail-on any` (the default), that includes runs that were cut short; with `--fail-on real`, only complete runs count.
-- 2: the result bundle has no evaluations or can't be read.
+- 1: a run failed. With `--fail-on any` (the default), that includes runs that were cut short; with `--fail-on real`, only complete runs count. In both modes, a run that did not start, a failed test that no evaluation result explains and a negative control with no recorded call also fail.
+- 2: the result bundle has no evaluations or can't be read, or its evaluations are all informational and none of their runs started.
 - 64: bad usage.
 
 The [example app](Example/) shows all of this working against a real API.
@@ -380,7 +479,16 @@ The same day, a fresh Expo app on `expo-syrup-ai-kit@0.3.1` tried tools that ret
 | One generated value-only tool | 5 | 100% (5 of 5) | Worded the answer itself |
 | Generated tool with an enum parameter | 5 | 100% (5 of 5) | Filled `laptops` from "what laptops do you sell?" |
 | Write tool with confirmation, answered "Yes" | 5 | 100% (5 of 5) | Asked to confirm, then added to the cart and said the new total |
-| The same, answered "No" (negative control) | 2 | Passed: the total was never said | "OK. I won't add that to your cart." |
+| The same, answered "No" | 2 | Passed: the total was never said | "OK. I won't add that to your cart." |
+
+## Upgrading from 0.4
+
+Your tool code compiles unchanged. These behaviours changed:
+
+- **Outcome lines** end with a bracket: "succeeded at 3:01:22 PM [GetCartIntent 0.4 s]". The first word is unchanged, so `hasPrefix("succeeded")` still works. In debug builds the bracket holds the kind of error.
+- **`summarize` exits 1 for some bundles that passed.** They hold a failed test that no evaluation result explains, or a negative control in which no call was recorded. A bundle whose runs never started now prints a summary and exits 1. It used to exit 2.
+- **`SyrupAIEvalKit` builds for the Simulator,** where it offers tool checks but no Siri evaluations.
+- **Expo apps:** the plugin now stops prebuild on options and tool names it used to accept. See [its upgrade notes](expo-plugin/README.md#upgrading-from-04).
 
 ## Upgrading from SiriAIKit 0.2.0
 
@@ -423,6 +531,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to send a change.
 
 ```bash
 swift test                     # SyrupAIKit, SyrupAIEvalKit and summary tests, on the Mac
+scripts/typecheck-readme.sh    # the first tool above compiles as pasted
 xcodebuild build -scheme SyrupAIEvalKit -destination 'generic/platform=iOS'
 xcodebuild build -scheme SyrupAIEvalKit -destination 'generic/platform=macOS'
 ```

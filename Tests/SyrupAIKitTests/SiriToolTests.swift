@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import SyrupAIKit
+import TestSupport
 
 private enum StubError: Error { case any }
 private struct WrappedError: Error { let underlying: any Error }
@@ -21,7 +22,7 @@ private func waitUntil(_ flag: Flag, within limit: Duration = .seconds(2)) async
 
 struct SiriToolTests {
     static let appName = "Siri Spike"
-    let log = ToolOutcomeLog(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+    let log = ToolOutcomeLog(defaults: MemoryDefaults())
 
     func tool(
         timeout: Duration = .seconds(10),

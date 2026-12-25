@@ -35,7 +35,7 @@ With the preview on, the plugin adds the `SIRI_AI_PREVIEW` Swift condition and s
 
 Keep the preview out of App Store builds: it raises the deployment target to iOS 27.3, and App Store users can't use preview tools anyway. Prefer the `SIRI_AI_PREVIEW=1` variable over `"preview": true` in `app.json`, set it only in `eas.json` profiles for development and internal TestFlight, and don't submit those builds for review. Details: the plugin README's "Shipping to the App Store".
 
-Options: `version` (SyrupAIKit release, up to next minor; defaults to the tested one), `branch` (unreleased SyrupAIKit; not with `version`), `preview`, `evals`, `skills` (`{ "sourceDir": "siri-skills" }`: a folder of Apple App Skills, one folder per skill with only a `SKILL.md`; checked at prebuild and compiled into the app as `Skills.skillsbundle`).
+Options: `tools` (`"./siri-tools.json"`: a declaration to generate tools from, see below), `version` (SyrupAIKit release, up to next minor; defaults to the tested one), `branch` (unreleased SyrupAIKit; not with `version`), `preview`, `evals`, `skills` (`{ "sourceDir": "siri-skills" }`: a folder of Apple App Skills, one folder per skill with only a `SKILL.md`; checked at prebuild and compiled into the app as `Skills.skillsbundle`).
 
 ## The evaluation target comes from the plugin
 
@@ -61,6 +61,7 @@ private let tool = SiriTool(appName: "ParcelPal")
 #endif
 struct GetOrderStatusIntent: AppIntent {
   static let title: LocalizedStringResource = "Get Order Status"
+  static let description = IntentDescription("Tells the person the live status of their current orders.")
 
   func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
     let answer = await tool.answer { try await OrderStatusClient.describeOrders() }
@@ -75,15 +76,60 @@ The dialog makes Siri say the answer word for word and end its turn. If an App S
 
 ## Implementing tools from `siri-tools.json`
 
-A `siri-tools.json` from the siri-ai-discover skill is the tools' interface. Each entry has `name`, `title`, `description` and `parameters`, and usually `"javascript": "<handler>"`. Implement every entry with that interface unchanged: evaluations check `name`, and Siri chooses tools by `description`.
+A `siri-tools.json` from the siri-ai-discover skill is the tools' interface. Pass the file to the plugin as it is (needs the plugin release after 0.4.2):
 
-| The entry has | Do this today |
-|---|---|
-| `javascript` | Not supported yet: the plugin rejects it as an unknown field. Write a Swift tool in `app-intents/` named `<name>Intent`, copy `title` and `description` word for word, and add one `@Parameter(title:description:)` per declared parameter, with its `title` and `description`. Keep the entry as the tool's spec, but leave it out of the `tools` file until the `javascript` kind ships. |
-| `returns: "value"` | In Swift, return `.result(value: answer)` without `ProvidesDialog`. A generated tool does it for you. |
-| `request` and `reply` | Generated at prebuild by the `tools` option (experimental). Use it only when the host is fixed and `https`, the API needs no credentials, and every reply field is always present. Generated tools send plain requests, and any non-2xx response is a failure. Otherwise write Swift. |
+```json
+["expo-syrup-ai-kit", { "tools": "./siri-tools.json" }]
+```
 
-Discovery also writes a handler stub and a failing test per tool in `src/siri-tools/<handler>.ts` (or `siri-tools/` without `src/`). Discovery offers to implement it, and to write the Swift tool; if the owner declined, implement the handler against the test now: it's plain TypeScript that calls the app's own functions, never hooks. It answers Siri once the `javascript` kind ships; until then the Swift tool is what answers.
+Keep `name`, `title`, `description` and `parameters` unchanged: evaluations check `name`, and Siri chooses tools by `description`. What prebuild does depends on the entry:
+
+| The entry has | Prebuild writes | You write |
+|---|---|---|
+| none of the fields below | The whole tool | One Swift function that reads and answers, in `SiriToolAnswers` |
+| `"handWritten": true` | Nothing | The whole tool in `app-intents/<name>Intent.swift`. For every tool that **changes something**, opens the app or takes an entity |
+| `request` and `reply` (experimental) | The tool and its request code | Nothing. Only when the host is fixed and `https`, the API needs no credentials, and every reply field is always present |
+
+`javascript` names a handler for later; the plugin ignores it today, so leave it in. `"returns": "value"` works for every generated tool.
+
+**The function for a tool that reads:** put it in `app-intents/`, named after the tool with a lowercase first letter. Arguments are the declared parameters, in order; an enum arrives as a `String`. Each generated file in `ios/<App>/SiriTools/` shows the exact signature in a comment.
+
+```swift
+// app-intents/SiriToolAnswers.swift
+enum SiriToolAnswers {
+  static func getCart() async throws -> String { try await CartClient.describeCart() }
+}
+```
+
+A missing function stops the build with an error that names it. Don't also write `GetCartIntent.swift`: two types with one name are an "invalid redeclaration".
+
+**A tool that changes something** asks first, before `tool.answer`, so a "No" never reaches the API:
+
+```swift
+// in app-intents/AddToCartIntent.swift, otherwise like the tool above
+@Parameter(title: "Product", description: "The product to add, as the person names it, like \"oat milk\".")
+var product: String
+
+func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+  try await requestConfirmation(actionName: .add, dialog: "Add \(product) to your cart?")
+  let item = product
+  let answer = await tool.answer { try await CartClient.add(item) }
+  return .result(value: answer, dialog: "\(answer)")
+}
+```
+
+**Check the built app has every tool,** before any phone:
+
+```bash
+xcodebuild build -workspace ios/ShopApp.xcworkspace -scheme ShopApp \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+swift run --package-path <syrup-ai-kit checkout> syrup-ai-eval check \
+  build/Build/Products/Debug-iphonesimulator/ShopApp.app --tools siri-tools.json
+```
+
+It exits 1 when a declared tool is missing or compiled out.
+
+Discovery also writes a JavaScript handler stub and a failing test per tool in `src/siri-tools/<handler>.ts` (or `siri-tools/` without `src/`). Discovery offers to implement it, and to write the Swift tool; if the owner declined, implement the handler against the test now: it's plain TypeScript that calls the app's own functions, never hooks. It answers Siri once the `javascript` kind ships; until then the Swift is what answers.
 
 Whatever the kind, the answer is one sentence (the count and at most three names for a list). Failures go through `SiriTool`'s `ToolFailure` cases, and write actions ask Siri to confirm. The full guide for humans is `docs/implementing-tools.md` in the syrup-ai-kit repository.
 
@@ -133,10 +179,15 @@ Render `<SiriToolOutcome />` on a screen that's always visible. The testID `siri
 | Negative control's reply check passes: the `EvalSwitch` did nothing | Release compiles `#if DEBUG` out. Guard the switch with `#if DEBUG \|\| SIRI_AI_EVAL_SWITCHES` and pass `SIRI_AI_EVAL_SWITCHES=YES` to `xcodebuild test`. Generated tools already honour `bad-host` |
 | `No such module 'SyrupAIKit'` in `app-intents/` | Plugin missing from `app.json`, or prebuild not re-run after adding it |
 | Siri never calls the tool, no build error | Prebuilt without `SIRI_AI_PREVIEW=1`, so `@AppIntent(.tool)` compiled out |
+| Prebuild warns that the tools "were generated but are compiled out" | The preview is off. Expected for an App Store build; to test, prebuild with `SIRI_AI_PREVIEW=1` |
+| Prebuild stops on an option, a field or a tool name | It lists every problem, often with "did you mean". Fix them all, then prebuild again |
+| `cannot find 'SiriToolAnswers' in scope`, or it `has no member` | Write the function the generated tool calls, in `app-intents/` |
+| `invalid redeclaration of '<Name>Intent'` | The tool is both generated and written by hand. Mark its entry `"handWritten": true`, or delete the hand-written file |
+| `expo-syrup-ai-kit is listed twice in plugins` | Keep one entry, with all its options |
 | Evaluation UI test target gone | Set the plugin's `evals: { "sourceDir": "siri-evals" }` option instead of adding the target in Xcode, then prebuild again |
 | `evals.sourceDir ... does not exist` / `has no .swift files` | `sourceDir` is relative to the project root, not `ios/`; it needs at least one `.swift` test file |
 | `the App Skills in ... have problems` | Fix each listed `SKILL.md`: only `name` and `description` in the frontmatter, `name` matching its folder, no other files in the skill folder |
 | `the app target already has a skills bundle` | A target can have only one. Remove the one added in Xcode and keep the skills in `skills.sourceDir` |
 | App Skills added in Xcode don't reach Siri | Added as a plain folder, Xcode copies them raw and never compiles them. Use the plugin's `skills` option |
 
-Siri evaluations need a development build on a physical iPhone running iOS 27.3; not Expo Go and not the Simulator.
+Siri evaluations need a development build on a physical iPhone running iOS 27.3; not Expo Go and not the Simulator. Without a phone, the siri-ai-eval skill's "Before you have a phone" covers what can be checked.

@@ -113,11 +113,23 @@ One entry per kept tool, in the owner's order:
 
 ```json
 {
-  "name": "GetUnreadNotifications",
-  "title": "Get Unread Notifications",
-  "description": "Says how many unread notifications the person has and who the latest ones are from.",
-  "parameters": [],
-  "javascript": "unread-notifications"
+  "tools": [
+    {
+      "name": "GetUnreadNotifications",
+      "title": "Get Unread Notifications",
+      "description": "Says how many unread notifications the person has and who the latest ones are from.",
+      "parameters": [],
+      "javascript": "unread-notifications"
+    },
+    {
+      "name": "MarkAllRead",
+      "title": "Mark All Read",
+      "description": "Marks every notification as read and says how many were marked.",
+      "parameters": [],
+      "javascript": "mark-all-read",
+      "handWritten": true
+    }
+  ]
 }
 ```
 
@@ -125,6 +137,7 @@ One entry per kept tool, in the owner's order:
 - `description` says what the tool returns, in the user's own words. Siri reads it to choose the tool.
 - Each parameter has `name`, `type`, `title` and `description`. The type is one of `string`, `int`, `double`, `bool`, `date` or `enum` (with `cases`). The `description` is one line saying what the person gives, with an example value: "The product to add, as the person names it, like 'oat milk'." Siri reads it to fill the parameter from what was said.
 - `returns` is `"value"` for a tool any App Skill names, or that people combine with other tools in one request. Leave it out otherwise: Siri then says the tool's answer word for word.
+- `"handWritten": true` goes on every tool that **changes something**, opens the app or takes an entity, because its Swift must ask Siri to confirm. Leave it out for a tool that only reads and answers: prebuild then generates the tool, and the owners write one Swift function for it.
 - `javascript` is the handler's name and its file name: `name` in kebab-case, dropping a leading `Get` (`GetUnreadNotifications` → `unread-notifications`, `PostMessage` → `post-message`). The handler function is the camelCase of the same words (`unreadNotifications`).
 
 ### One handler file per tool
@@ -171,7 +184,9 @@ it('says the unread count', async () => {
 - A handler with parameters takes one object: `({ query }: { query: string })`.
 - Don't edit the app's existing code. Extraction is the owners' change.
 
-**Registering the handlers.** Check whether the installed `expo-syrup-ai-kit` exports `defineSiriTool`. If it does, also write `src/siri-tools/index.ts`, which calls `defineSiriTool('<handler>', …)` for each handler, and say in the report that the app's entry file must import it at the top level. If it doesn't (true up to 0.3.0), write no `index.ts`: the plugin rejects the `javascript` kind today, and owners answer through a Swift tool in `app-intents/<name>Intent.swift` with the same interface until it ships.
+**Registering the handlers.** Check whether the installed `expo-syrup-ai-kit` exports `defineSiriTool`. If it does, also write `src/siri-tools/index.ts`, which calls `defineSiriTool('<handler>', …)` for each handler, and say in the report that the app's entry file must import it at the top level. If it doesn't, write no `index.ts`: the plugin ignores `javascript` today, and Swift answers until it ships (step 5, job C).
+
+**What to tell the owner about the next prebuild.** This file does nothing until the plugin's `tools` option names it: `["expo-syrup-ai-kit", { "tools": "./siri-tools.json" }]`. With it, and a plugin newer than 0.4.2, prebuild generates every entry that isn't `handWritten`, and the build fails until each one's Swift function exists. It skips the `handWritten` ones. Plugins up to 0.4.2 stop on `javascript` and `handWritten` as unknown fields. Don't edit `app.json` now; job C offers it.
 
 ### App Skills
 
@@ -229,6 +244,7 @@ These hold at the end of step 4, before you offer step 5.
 - The owner answered, or the report says "not done" and no other files were written.
 - Every tool has a handler file, a test, and a function with a `file:line`.
 - Every `javascript` value matches its file name.
+- Every tool that changes something, opens the app or takes an entity has `"handWritten": true`, and no other tool does.
 - Every parameter appears in the spoken prompt, and nothing the prompt needs is missing.
 - Every parameter has a one-line `description` with an example value.
 - Two descriptions aren't easy to confuse, and no enum case title repeats words another tool's description is built on (a "Phones" case drew "search for phones" away from a search tool on a phone).
@@ -277,12 +293,14 @@ If the tests can't run (no test runner, no `node_modules`), say so when you offe
 
 ### C. Write the Swift tool
 
-Offer this only when the app ships on iOS and is on Expo SDK 58 or later (see "Before you start"). Swift can't call JavaScript until the `javascript` kind ships, so the Swift tool is what answers Siri today. For each tool, write `app-intents/<name>Intent.swift`, following the expo-syrup-ai-kit skill, with:
+Offer this only when the app ships on iOS and is on Expo SDK 58 or later (see "Before you start"). Swift can't call JavaScript until the `javascript` kind ships, so Swift is what answers Siri today. It also needs the plugin's `tools` option set to `./siri-tools.json`, an `app.json` change: ask first.
 
-- the same `title` and `description`, word for word, and one `@Parameter(title:description:)` per declared parameter, with its `title` and `description` word for word;
+For each tool **without** `handWritten`, prebuild generates the tool. Write only its function in `app-intents/SiriToolAnswers.swift`, following the expo-syrup-ai-kit skill. For each `handWritten` tool, or for every tool when the plugin is 0.4.2 or older (then leave the `tools` option unset), write `app-intents/<name>Intent.swift`. Both need:
+
+- in a hand-written tool, the same `title` and `description`, word for word, and one `@Parameter(title:description:)` per declared parameter, with its `title` and `description` word for word;
 - the same answer as the handler: the same sentence for the same data, and failures through `SiriTool`'s `ToolFailure` cases. Where the Swift needs something only the owners can provide, ask them; don't design it;
 - an evaluation for each prompt in the report, following the siri-ai-eval skill, in the folder the plugin's `evals.sourceDir` names. If the app has no `expo-syrup-ai-kit` plugin or no `evals` option yet, adding them is an `app.json` change: ask first.
 
-Prebuild and build to check the Swift compiles. Running the evaluations needs the owner's phone, so stop and ask for it.
+Prebuild and build to check the Swift compiles, then run `syrup-ai-eval check <App.app> --tools siri-tools.json` to check every tool is in the app. Running the evaluations needs the owner's phone, so stop and ask for it.
 
 **REQUIRED NEXT STEP:** prove each tool on a device with the siri-ai-eval skill.

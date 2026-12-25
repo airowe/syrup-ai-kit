@@ -1,12 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import { type ConfigPlugin, type XcodeProject, withDangerousMod } from 'expo/config-plugins';
+import { type ConfigPlugin, type XcodeProject, WarningAggregator, withDangerousMod } from 'expo/config-plugins';
 
-import { parseSiriTools } from './siriTools/declaration';
+import { declarationNotes, parseSiriTools } from './siriTools/declaration';
 import { type GeneratedFile, siriToolFiles } from './siriTools/swift';
 import { appTargetEntry } from './withSyrupAIKitPackage';
 
 const FOLDER = 'SiriTools';
+const PLUGIN = 'expo-syrup-ai-kit';
 const SYNCHRONIZED_GROUP = 'PBXFileSystemSynchronizedRootGroup';
 
 export type SiriToolsOptions = { declarationPath: string; appName: string };
@@ -68,27 +69,52 @@ function readJson(file: string, declarationPath: string): unknown {
   }
 }
 
+/** What the messages call the declaration: its path as written in the options, tidied. */
+export const declarationName = (declarationPath: string) => path.normalize(declarationPath);
+
+function declarationFrom(projectRoot: string, declarationPath: string) {
+  const source = declarationName(declarationPath);
+  const input = readJson(path.resolve(projectRoot, declarationPath), source);
+  return { input, declaration: parseSiriTools(input, source) };
+}
+
+/** Whether prebuild writes a tool for the declaration. It writes none when every entry is hand-written. */
+export function generatesTools(projectRoot: string, declarationPath: string): boolean {
+  return declarationFrom(projectRoot, declarationPath).declaration.tools.length > 0;
+}
+
+export type SiriTools = { files: GeneratedFile[]; notes: string[] };
+
+/**
+ * The generated Swift for the declaration at `declarationPath`, relative to the project root, and what to tell the
+ * developer about the entries the plugin ignored or did not generate.
+ */
+export function siriToolsFrom(projectRoot: string, declarationPath: string, fallbackAppName: string): SiriTools {
+  const { input, declaration } = declarationFrom(projectRoot, declarationPath);
+  return { files: siriToolFiles(declaration, declaration.appName ?? fallbackAppName), notes: declarationNotes(input) };
+}
+
 /** The generated Swift for the declaration at `declarationPath`, relative to the project root. */
 export function siriToolFilesFrom(projectRoot: string, declarationPath: string, fallbackAppName: string): GeneratedFile[] {
-  const source = path.normalize(declarationPath);
-  const declaration = parseSiriTools(readJson(path.resolve(projectRoot, declarationPath), source), source);
-  return siriToolFiles(declaration, declaration.appName ?? fallbackAppName);
+  return siriToolsFrom(projectRoot, declarationPath, fallbackAppName).files;
 }
 
 /** Where the generated tools live, relative to `ios/`. */
 export const siriToolsFolder = (projectName: string) => `${projectName}/${FOLDER}`;
 
 /**
- * Writes a Swift tool per declared tool into `ios/<App>/SiriTools`. `addSiriToolsGroup` then compiles that folder
- * into the app target from the plugin's single Xcode project mod.
+ * Writes a Swift tool for each entry that is not hand-written into `ios/<App>/SiriTools`. `addSiriToolsGroup` then
+ * compiles that folder into the app target from the plugin's single Xcode project mod. The notes are printed here,
+ * in the mod, so they appear once for each prebuild and not each time the app config is evaluated.
  */
 export const withSiriToolFiles: ConfigPlugin<SiriToolsOptions> = (config, { declarationPath, appName }) =>
   withDangerousMod(config, [
     'ios',
     (next) => {
       const { projectRoot, platformProjectRoot, projectName } = next.modRequest;
-      const files = siriToolFilesFrom(projectRoot, declarationPath, appName);
+      const { files, notes } = siriToolsFrom(projectRoot, declarationPath, appName);
       writeSiriToolFiles(path.join(platformProjectRoot, siriToolsFolder(projectName!)), files);
+      for (const note of notes) WarningAggregator.addWarningIOS(PLUGIN, note);
       return next;
     },
   ]);

@@ -1,0 +1,214 @@
+{
+  "testNodes": [
+    {
+      "nodeType": "Test Plan",
+      "name": "Synth",
+      "result": "Failed",
+      "children": [
+        {
+          "nodeType": "Unit test bundle",
+          "name": "SynthTests",
+          "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests",
+          "result": "Failed",
+          "children": [
+            {
+              "nodeType": "Test Suite",
+              "name": "SynthEvals",
+              "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals",
+              "result": "Failed",
+              "children": [
+                {
+                  "nodeType": "Test Case",
+                  "name": "a_cartEvaluation()",
+                  "nodeIdentifier": "SynthEvals/a_cartEvaluation()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/a_cartEvaluation()",
+                  "result": "Passed",
+                  "durationInSeconds": 0.0013272762298583984
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "b_toolCheckThatFails()",
+                  "nodeIdentifier": "SynthEvals/b_toolCheckThatFails()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/b_toolCheckThatFails()",
+                  "result": "Failed",
+                  "durationInSeconds": 0.010421991348266602,
+                  "children": [
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Issue recorded: The cart tool answered \"none\"."
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "c_evaluationThatStopped()",
+                  "nodeIdentifier": "SynthEvals/c_evaluationThatStopped()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/c_evaluationThatStopped()",
+                  "result": "Failed",
+                  "durationInSeconds": 5.1975250244140625e-05,
+                  "children": [
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Issue recorded: Timed out while enabling automation mode."
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "d_parameterizedCheck(tool:)",
+                  "nodeIdentifier": "SynthEvals/d_parameterizedCheck(tool:)",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)",
+                  "result": "Failed",
+                  "durationInSeconds": 0.0001150369644165039,
+                  "children": [
+                    {
+                      "nodeType": "Arguments",
+                      "name": "\"cart\"",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)?args=2f3fb7206ef4def7233fdff4f0326f4e4ac62a12b31dd8d6d20d448b7bd9f252",
+                      "result": "Passed",
+                      "durationInSeconds": 4.792213439941406e-05
+                    },
+                    {
+                      "nodeType": "Arguments",
+                      "name": "\"orders\"",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)?args=6b93dcf0ea82370276a861dd96eaffa3a2f80edd241ed8e94cdef4009def374a",
+                      "result": "Failed",
+                      "durationInSeconds": 0.00018215179443359375,
+                      "children": [
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Expectation failed: tool == \"cart\"\ntool → \"orders\": the orders tool did not answer"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "k_parameterizedEvaluation(tool:)",
+                  "nodeIdentifier": "SynthEvals/k_parameterizedEvaluation(tool:)",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/k_parameterizedEvaluation(tool:)",
+                  "result": "Failed",
+                  "durationInSeconds": 0.002376079559326172,
+                  "children": [
+                    {
+                      "nodeType": "Arguments",
+                      "name": "\"cart\"",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/k_parameterizedEvaluation(tool:)?args=2f3fb7206ef4def7233fdff4f0326f4e4ac62a12b31dd8d6d20d448b7bd9f252",
+                      "result": "Passed",
+                      "durationInSeconds": 0.0003039836883544922
+                    },
+                    {
+                      "nodeType": "Arguments",
+                      "name": "\"orders\"",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/k_parameterizedEvaluation(tool:)?args=6b93dcf0ea82370276a861dd96eaffa3a2f80edd241ed8e94cdef4009def374a",
+                      "result": "Failed",
+                      "durationInSeconds": 0.42299985885620117,
+                      "children": [
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: The orders evaluation stopped before Siri answered."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "e_neverReady()",
+                  "nodeIdentifier": "SynthEvals/e_neverReady()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/e_neverReady()",
+                  "result": "Failed",
+                  "durationInSeconds": 0.0004088878631591797,
+                  "children": [
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                    },
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                    },
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                    },
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                    },
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                    },
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Expectation failed: mean == 1.0\nmean → -1.0: intentsAllPass mean was -1.0"
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "f_oneDidNotStart()",
+                  "nodeIdentifier": "SynthEvals/f_oneDidNotStart()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/f_oneDidNotStart()",
+                  "result": "Failed",
+                  "durationInSeconds": 0.0018930435180664062,
+                  "children": [
+                    {
+                      "nodeType": "Failure Message",
+                      "name": "Expectation failed: mean == 1.0\nmean → 0.8: intentsAllPass mean was 0.8"
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "g_negativeControlToolFailed()",
+                  "nodeIdentifier": "SynthEvals/g_negativeControlToolFailed()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/g_negativeControlToolFailed()",
+                  "result": "Passed",
+                  "durationInSeconds": 0.0003809928894042969
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "h_negativeControlNoCall()",
+                  "nodeIdentifier": "SynthEvals/h_negativeControlNoCall()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/h_negativeControlNoCall()",
+                  "result": "Passed",
+                  "durationInSeconds": 0.0010898113250732422
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "i_skipped()",
+                  "nodeIdentifier": "SynthEvals/i_skipped()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/i_skipped()",
+                  "result": "Skipped",
+                  "children": [
+                    {
+                      "nodeType": "Skip Message",
+                      "name": "Test skipped: Needs a phone"
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "j_knownIssue()",
+                  "nodeIdentifier": "SynthEvals/j_knownIssue()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/j_knownIssue()",
+                  "result": "Expected Failure",
+                  "durationInSeconds": 4.76837158203125e-05,
+                  "children": [
+                    {
+                      "nodeType": "Expected Failure",
+                      "name": "SynthTests.swift:106: Issue recorded: A known issue."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

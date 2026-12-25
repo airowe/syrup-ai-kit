@@ -25,6 +25,12 @@ jobs:
           xcodebuild -version
       - run: swift build
       - run: swift test
+      - name: Kit tests in release mode
+        run: swift test -c release -Xswiftc -enable-testing --filter SyrupAIKitTests
+      - name: The README's first tool compiles
+        run: scripts/typecheck-readme.sh
+      - name: Generated Expo tools compile
+        run: expo-plugin/scripts/typecheck-siri-tools.sh
 
   expo-plugin:
     name: Expo plugin

@@ -24,9 +24,19 @@ Siri AI is Apple's Siri AI Developer Preview (iOS 27.3 SDK). An app joins it thr
 | Siri in their app, and no tools are chosen yet | `siri-ai-discover` | `siri-ai-discover`, which sends native apps to its `native-swift.md` |
 | To set up the kit or write a tool | `expo-syrup-ai-kit` | `siri-ai-tool` |
 | Proof that Siri calls the tool, or to read an evaluation | `siri-ai-eval` | `siri-ai-eval` |
+| Proof before there's a phone, or on a Simulator | `siri-ai-eval`, "Before you have a phone" | The same |
 | Siri to chain several tools for one request (App Skills) | `siri-ai-discover`, then the plugin's `skills` option | Add a Skills Bundle to the app target in Xcode |
 
 A vague request ("add Siri", "make it work with Siri AI") starts with discovery: which questions and actions people would ask Siri for.
+
+### What can be proven where
+
+| Without a phone | Only on a phone |
+|---|---|
+| `syrup-ai-eval check <App.app> --expect <Name>Intent` reads the built app: is the tool in it, and what will Siri read about it? | Does Siri pick the tool for what the person says? |
+| `harness.runTool("<Name>Intent")` on an iOS 27.3 Simulator runs the tool without Siri: does it answer, and fail as it should? | Does its answer reach the person, in Siri's words? |
+
+Both need the kit release after 0.4.2. Do both before asking for the phone, and never report either as proof that Siri works.
 
 ## 3. Tell the person what the preview allows
 

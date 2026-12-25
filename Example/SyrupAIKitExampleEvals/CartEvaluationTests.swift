@@ -1,3 +1,4 @@
+#if canImport(SiriEvaluations)
 import AppIntentsTesting
 import SyrupAIEvalKit
 import SyrupAIKit
@@ -60,3 +61,4 @@ func replyCheckFailsWithBadHost() async throws {
     scenario: cartScenario
 )))
 func cartToolWithoutTheAppName() async throws {}
+#endif

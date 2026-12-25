@@ -1,10 +1,11 @@
 import Foundation
 import Testing
 @testable import SyrupAIKit
+import TestSupport
 
 struct ToolOutcomeLabelTests {
     @Test func labelShowsEveryCall() {
-        let log = ToolOutcomeLog(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let log = ToolOutcomeLog(defaults: MemoryDefaults())
         #expect(ToolOutcomeLog.label(for: log) == "Tool calls: none")
         log.record("failed")
         log.record("served from cache")

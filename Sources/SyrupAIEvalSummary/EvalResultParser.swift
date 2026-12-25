@@ -2,6 +2,7 @@ import Foundation
 
 public enum EvalResultParser {
     static let incompleteMarker = "the run ended before all of its results arrived"
+    static let noErrorRecorded = "no error was recorded"
     static let resultExtension = "xcevalresult"
 
     public static func parse(contentsOf url: URL) throws(EvalSummaryError) -> EvalReport {
@@ -29,8 +30,10 @@ public enum EvalResultParser {
     }
 
     static func run(from result: ResultFile.Result) throws -> EvalRun {
-        let response = try JSONSerialization.jsonObject(with: Data(result.response.value.utf8)) as? [String: Any]
-        let turns = self.turns(in: response ?? [:])
+        guard case .started(let intents, let siriResponse, let response) = result else {
+            return .didNotStart(error: result.error ?? noErrorRecorded)
+        }
+        let turns = self.turns(in: try JSONSerialization.jsonObject(with: Data(response.value.utf8)) as? [String: Any] ?? [:])
 
         var outcomes: [String: [String]] = [:]
         for turn in turns {
@@ -49,8 +52,8 @@ public enum EvalResultParser {
         return EvalRun(
             toolCalls: outcomes.mapValues { $0.contains("Yes") },
             reply: replies.last,
-            intentsPassed: passed(result.intents.kind),
-            replyPassed: passed(result.siriResponse.kind),
+            intentsPassed: passed(intents.kind),
+            replyPassed: passed(siriResponse.kind),
             incomplete: incomplete
         )
     }
@@ -79,18 +82,49 @@ struct ResultFile: Decodable {
     let evaluationID: String
     let results: [Result]
 
-    struct Result: Decodable {
-        let intents: Score
-        let siriResponse: Score
-        let response: Value
+    enum Result: Decodable {
+        case started(intents: Score, siriResponse: Score, response: Value)
+        /// The harness threw before Siri was asked, so the row has no response and its scores mean nothing.
+        case didNotStart(error: String?)
 
         enum CodingKeys: String, CodingKey {
             case intents = "Intents"
             case siriResponse = "Siri Response"
             case response = "Response"
+            case subjectInferenceError = "SubjectInferenceError"
+        }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            if let error = try container.decodeIfPresent(ErrorText.self, forKey: .subjectInferenceError) {
+                self = .didNotStart(error: error.text)
+            } else if container.contains(.response), try container.decodeNil(forKey: .response) {
+                self = .didNotStart(error: nil)
+            } else {
+                self = .started(
+                    intents: try container.decode(Score.self, forKey: .intents),
+                    siriResponse: try container.decode(Score.self, forKey: .siriResponse),
+                    response: try container.decode(Value.self, forKey: .response)
+                )
+            }
+        }
+
+        var error: String? {
+            guard case .didNotStart(let error) = self else { return nil }
+            return error
         }
     }
 
     struct Score: Decodable { let kind: String }
     struct Value: Decodable { let value: String }
+
+    /// The text of a `SubjectInferenceError`; nil when it holds anything but text, or none.
+    struct ErrorText: Decodable {
+        let text: String?
+
+        init(from decoder: any Decoder) throws {
+            let text = try? decoder.singleValueContainer().decode(String.self)
+            self.text = text.flatMap { $0.allSatisfy(\.isWhitespace) ? nil : $0 }
+        }
+    }
 }

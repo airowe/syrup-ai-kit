@@ -1,0 +1,237 @@
+{
+  "testNodes": [
+    {
+      "nodeType": "Test Plan",
+      "name": "Synth",
+      "result": "Failed",
+      "children": [
+        {
+          "nodeType": "Unit test bundle",
+          "name": "SynthTests",
+          "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests",
+          "result": "Failed",
+          "children": [
+            {
+              "nodeType": "Test Suite",
+              "name": "SynthEvals",
+              "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals",
+              "result": "Failed",
+              "children": [
+                {
+                  "nodeType": "Test Case",
+                  "name": "a_cartEvaluation()",
+                  "nodeIdentifier": "SynthEvals/a_cartEvaluation()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/a_cartEvaluation()",
+                  "result": "Passed",
+                  "durationInSeconds": 0.006677985191345215,
+                  "children": [
+                    {
+                      "nodeType": "Repetition",
+                      "name": "Repetition 1",
+                      "nodeIdentifier": "1",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/a_cartEvaluation()?i=1",
+                      "result": "Passed",
+                      "durationInSeconds": 0.002000093460083008
+                    },
+                    {
+                      "nodeType": "Repetition",
+                      "name": "Repetition 2",
+                      "nodeIdentifier": "2",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/a_cartEvaluation()?i=2",
+                      "result": "Passed",
+                      "durationInSeconds": 0.011815071105957031
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "b_toolCheckThatFails()",
+                  "nodeIdentifier": "SynthEvals/b_toolCheckThatFails()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/b_toolCheckThatFails()",
+                  "result": "Failed",
+                  "durationInSeconds": 0.00010478496551513672,
+                  "children": [
+                    {
+                      "nodeType": "Repetition",
+                      "name": "Repetition 1",
+                      "nodeIdentifier": "1",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/b_toolCheckThatFails()?i=1",
+                      "result": "Failed",
+                      "durationInSeconds": 0.0001685619354248047,
+                      "children": [
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: The cart tool answered \"none\"."
+                        }
+                      ]
+                    },
+                    {
+                      "nodeType": "Repetition",
+                      "name": "Repetition 2",
+                      "nodeIdentifier": "2",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/b_toolCheckThatFails()?i=2",
+                      "result": "Failed",
+                      "durationInSeconds": 4.100799560546875e-05,
+                      "children": [
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: The cart tool answered \"none\"."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "d_parameterizedCheck(tool:)",
+                  "nodeIdentifier": "SynthEvals/d_parameterizedCheck(tool:)",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)",
+                  "result": "Failed",
+                  "durationInSeconds": 0.0008658170700073242,
+                  "children": [
+                    {
+                      "nodeType": "Arguments",
+                      "name": "\"cart\"",
+                      "result": "Passed",
+                      "children": [
+                        {
+                          "nodeType": "Repetition",
+                          "name": "Repetition 1",
+                          "nodeIdentifier": "1",
+                          "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)?args=2f3fb7206ef4def7233fdff4f0326f4e4ac62a12b31dd8d6d20d448b7bd9f252&i=1",
+                          "result": "Passed",
+                          "durationInSeconds": 7.200241088867188e-05
+                        },
+                        {
+                          "nodeType": "Repetition",
+                          "name": "Repetition 2",
+                          "nodeIdentifier": "2",
+                          "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)?args=2f3fb7206ef4def7233fdff4f0326f4e4ac62a12b31dd8d6d20d448b7bd9f252&i=2",
+                          "result": "Passed",
+                          "durationInSeconds": 2.1219253540039062e-05
+                        }
+                      ]
+                    },
+                    {
+                      "nodeType": "Arguments",
+                      "name": "\"orders\"",
+                      "result": "Failed",
+                      "children": [
+                        {
+                          "nodeType": "Repetition",
+                          "name": "Repetition 1",
+                          "nodeIdentifier": "1",
+                          "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)?args=6b93dcf0ea82370276a861dd96eaffa3a2f80edd241ed8e94cdef4009def374a&i=1",
+                          "result": "Failed",
+                          "durationInSeconds": 0.0032601356506347656,
+                          "children": [
+                            {
+                              "nodeType": "Failure Message",
+                              "name": "Expectation failed: tool == \"cart\"\ntool → \"orders\": the orders tool did not answer"
+                            }
+                          ]
+                        },
+                        {
+                          "nodeType": "Repetition",
+                          "name": "Repetition 2",
+                          "nodeIdentifier": "2",
+                          "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/d_parameterizedCheck(tool:)?args=6b93dcf0ea82370276a861dd96eaffa3a2f80edd241ed8e94cdef4009def374a&i=2",
+                          "result": "Failed",
+                          "durationInSeconds": 0.00010991096496582031,
+                          "children": [
+                            {
+                              "nodeType": "Failure Message",
+                              "name": "Expectation failed: tool == \"cart\"\ntool → \"orders\": the orders tool did not answer"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "e_neverReady()",
+                  "nodeIdentifier": "SynthEvals/e_neverReady()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/e_neverReady()",
+                  "result": "Failed",
+                  "durationInSeconds": 0.001941680908203125,
+                  "children": [
+                    {
+                      "nodeType": "Repetition",
+                      "name": "Repetition 1",
+                      "nodeIdentifier": "1",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/e_neverReady()?i=1",
+                      "result": "Failed",
+                      "durationInSeconds": 0.9920001029968262,
+                      "children": [
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Expectation failed: mean == 1.0\nmean → -1.0: intentsAllPass mean was -1.0"
+                        }
+                      ]
+                    },
+                    {
+                      "nodeType": "Repetition",
+                      "name": "Repetition 2",
+                      "nodeIdentifier": "2",
+                      "nodeIdentifierURL": "test://com.apple.xcode/Synth/SynthTests/SynthEvals/e_neverReady()?i=2",
+                      "result": "Failed",
+                      "durationInSeconds": 0.9950001239776611,
+                      "children": [
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Issue recorded: com.example.sirispike crashed in ErrorRecovery.crash()"
+                        },
+                        {
+                          "nodeType": "Failure Message",
+                          "name": "Expectation failed: mean == 1.0\nmean → -1.0: intentsAllPass mean was -1.0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

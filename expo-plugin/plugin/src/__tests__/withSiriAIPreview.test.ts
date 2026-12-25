@@ -3,7 +3,8 @@ import xcode from 'xcode';
 import type { XcodeProject } from 'expo/config-plugins';
 
 import { previewEnabled, requirementFrom, siriSkillsOptionsFrom, siriToolsOptionsFrom } from '../index';
-import { enableSiriAIPreview } from '../withSiriAIPreview';
+import { previewProblem } from '../options';
+import { enableSiriAIPreview, previewFromEnvironment } from '../withSiriAIPreview';
 
 const FIXTURE = path.join(__dirname, 'fixtures', 'project.pbxproj');
 const PREVIEW_DEPLOYMENT_TARGET = '27.3';
@@ -84,8 +85,50 @@ describe('previewEnabled', () => {
     [{}, { SIRI_AI_PREVIEW: '0' }, false],
     [{ preview: true }, {}, true],
     [{ preview: false }, { SIRI_AI_PREVIEW: '1' }, false],
+    [{}, { SIRI_AI_PREVIEW: 'true' }, true],
+    [{}, { SIRI_AI_PREVIEW: 'YES' }, true],
+    [{}, { SIRI_AI_PREVIEW: 'yes' }, true],
+    [{}, { SIRI_AI_PREVIEW: ' 1' }, true],
+    [{}, { SIRI_AI_PREVIEW: 'false' }, false],
+    [{}, { SIRI_AI_PREVIEW: 'no' }, false],
+    [{}, { SIRI_AI_PREVIEW: '' }, false],
+    [{}, { SIRI_AI_PREVIEW: 'maybe' }, false],
+    [{ preview: null }, { SIRI_AI_PREVIEW: 'yes' }, true],
+    [{ preview: null }, {}, false],
+    [{ preview: true }, { SIRI_AI_PREVIEW: 'no' }, true],
+    [{ preview: true }, { SIRI_AI_PREVIEW: 'maybe' }, true],
+    [{ preview: false }, { SIRI_AI_PREVIEW: 'yes' }, false],
+    [{ preview: false }, { SIRI_AI_PREVIEW: 'maybe' }, false],
   ])('props %j with env %j gives %s', (props, env, expected) => {
     expect(previewEnabled(props, env)).toBe(expected);
+  });
+
+  it('stays off, with no problem, when the options turn the preview off and SIRI_AI_PREVIEW cannot be read', () => {
+    const env = { SIRI_AI_PREVIEW: 'maybe' };
+
+    expect(previewEnabled({ preview: false }, env)).toBe(false);
+    expect(previewProblem({ preview: false }, env)).toBeUndefined();
+    expect(previewProblem({}, env)).toBe(
+      'SIRI_AI_PREVIEW is "maybe"; set it to 1, true or yes to turn the preview on, or to 0, false or no to leave it off'
+    );
+  });
+});
+
+describe('previewFromEnvironment', () => {
+  it.each(['1', 'true', 'yes', 'TRUE', 'Yes', 'YES', ' 1', 'yes\n'])('reads %j as on', (value) => {
+    expect(previewFromEnvironment({ SIRI_AI_PREVIEW: value })).toBe(true);
+  });
+
+  it.each(['', '  ', '0', 'false', 'no', 'FALSE', 'No', ' 0 '])('reads %j as off', (value) => {
+    expect(previewFromEnvironment({ SIRI_AI_PREVIEW: value })).toBe(false);
+  });
+
+  it('reads no value at all as off', () => {
+    expect(previewFromEnvironment({})).toBe(false);
+  });
+
+  it.each(['maybe', 'on', 'off', '2', 'y', '1 1'])('cannot read %j, which says neither on nor off', (value) => {
+    expect(previewFromEnvironment({ SIRI_AI_PREVIEW: value })).toBeUndefined();
   });
 });
 

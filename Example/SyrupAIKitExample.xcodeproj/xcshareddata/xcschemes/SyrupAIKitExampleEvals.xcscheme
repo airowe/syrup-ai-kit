@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "204637C512EAB9355AA4590B"
+               BlueprintIdentifier = "2E15003333ADB2FEBAB3AA96"
                BuildableName = "SyrupAIKitExample.app"
                BlueprintName = "SyrupAIKitExample"
                ReferencedContainer = "container:SyrupAIKitExample.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "204637C512EAB9355AA4590B"
+            BlueprintIdentifier = "2E15003333ADB2FEBAB3AA96"
             BuildableName = "SyrupAIKitExample.app"
             BlueprintName = "SyrupAIKitExample"
             ReferencedContainer = "container:SyrupAIKitExample.xcodeproj">
@@ -41,7 +41,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "35672ED1135FFF7E57BD9283"
+               BlueprintIdentifier = "A9C32C2840CDAC5E0918FA4A"
                BuildableName = "SyrupAIKitExampleEvals.xctest"
                BlueprintName = "SyrupAIKitExampleEvals"
                ReferencedContainer = "container:SyrupAIKitExample.xcodeproj">
@@ -63,7 +63,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "204637C512EAB9355AA4590B"
+            BlueprintIdentifier = "2E15003333ADB2FEBAB3AA96"
             BuildableName = "SyrupAIKitExample.app"
             BlueprintName = "SyrupAIKitExample"
             ReferencedContainer = "container:SyrupAIKitExample.xcodeproj">
@@ -80,7 +80,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "204637C512EAB9355AA4590B"
+            BlueprintIdentifier = "2E15003333ADB2FEBAB3AA96"
             BuildableName = "SyrupAIKitExample.app"
             BlueprintName = "SyrupAIKitExample"
             ReferencedContainer = "container:SyrupAIKitExample.xcodeproj">

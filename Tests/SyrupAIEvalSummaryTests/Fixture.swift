@@ -8,6 +8,11 @@ enum Fixture: String, CaseIterable {
     case orderOneIncomplete = "order-one-incomplete"
     case noToolExpected = "no-tool-expected"
     case cartAfterSayingYes = "cart-after-saying-yes"
+    /// Five rows written by hand in the shape of a real run whose app crashed at launch: each has a null
+    /// `Response` and a `SubjectInferenceError`.
+    case cartDidNotStart = "cart-did-not-start"
+    /// Four rows that passed and, fourth of the five, one that did not start. Written by hand in the same shape.
+    case cartOneDidNotStart = "cart-one-did-not-start"
 
     var url: URL {
         Bundle.module.url(forResource: rawValue, withExtension: "xcevalresult", subdirectory: "Fixtures")!

@@ -1,6 +1,6 @@
 ---
 name: siri-ai-eval
-description: Use when writing, running or reading Siri Evaluations tests for a Siri AI tool (`@AppIntent(.tool)`), when asked to prove Siri calls an app's tool, or when a Siri evaluation pass rate looks wrong, flaky, or too good to trust. Also covers `syrup-ai-eval summarize` output and `.xcresult` bundles from Siri evaluations.
+description: Use when writing, running or reading Siri Evaluations tests for a Siri AI tool (`@AppIntent(.tool)`), when asked to prove Siri calls an app's tool, when asked to check a tool before there is a phone or on a Simulator, or when a Siri evaluation pass rate looks wrong, flaky, or too good to trust. Also covers `syrup-ai-eval` `check` and `summarize` output and `.xcresult` bundles from Siri evaluations.
 license: MIT
 ---
 
@@ -10,9 +10,75 @@ license: MIT
 
 A Siri evaluation speaks a prompt to Siri on a real device and checks two things: which intents Siri called, and what Siri said. Siri varies between runs, so one pass proves little. A pass rate is only worth trusting when the checks can fail and you can see what the tool did in each run.
 
-Requirements: iOS 27.3 on a physical iPhone (the frameworks don't ship for the Simulator) or a Mac on macOS 27.3 (run with `-destination 'platform=macOS'`; not yet verified against Siri), a UI test target linking `SyrupAIEvalKit`, and the app showing `ToolOutcomeView()` in debug builds (see the siri-ai-tool skill). Without that view every run records "tool outcome missing".
+No phone yet? Start with [Before you have a phone](#before-you-have-a-phone).
+
+Requirements: iOS 27.3 on a physical iPhone (Siri Evaluations doesn't ship for the Simulator) or a Mac on macOS 27.3 (run with `-destination 'platform=macOS'`; not yet verified against Siri), a UI test target linking `SyrupAIEvalKit`, and the app showing `ToolOutcomeView()` in debug builds (see the siri-ai-tool skill). Without that view every run records "tool outcome missing".
 
 Setup: add a UI Testing Bundle target (for example `ParcelPalEvals`) that targets the app, link `SyrupAIEvalKit` to it, and give it a shared scheme. Use test data you control, so the expected reply text is known.
+
+## Before you have a phone
+
+Two checks need no phone and no Siri. They need the kit release after 0.4.2. Do them first even when there is a phone: they take seconds, and most tool bugs aren't about Siri's choice.
+
+**1. Read the built app.** Build it for the Simulator, then:
+
+```bash
+xcodebuild build -project ParcelPal.xcodeproj -scheme ParcelPal \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+swift run --package-path <path to syrup-ai-kit checkout> syrup-ai-eval check \
+  build/Build/Products/Debug-iphonesimulator/ParcelPal.app --expect GetOrderStatusIntent
+```
+
+It lists each tool as Siri will see it, the kit's problems and Apple's findings. Exit codes: 0 no problem; 1 the tool is missing or isn't a tool; 2 it couldn't check. Fix Apple's findings about missing descriptions; `--strict` makes them fail. For an Expo app, `--tools siri-tools.json` expects every declared tool.
+
+**2. Run the tool on an iOS 27.3 Simulator.** In the UI test target:
+
+```swift
+import Foundation
+import SyrupAIEvalKit
+import SyrupAIKit
+import Testing
+
+private let harness = SiriAppHarness(
+    bundleIdentifier: "com.example.parcelpal",
+    readyWhen: .labelBegins("app-status", with: "Ready")
+)
+
+@Suite(.serialized)
+struct ToolChecks {
+    @Test func orderStatusAnswers() async throws {
+        let run = try await harness.runTool("GetOrderStatusIntent")   // parameters: runTool("X", ["query": "milk"])
+        #expect(run.value?.contains("Blue Kettle") == true)           // text only the API returns
+        #expect(run.outcome?.hasPrefix("succeeded") == true)          // nil without a ToolOutcomeView on screen
+    }
+
+    /// The control. It launches the app with a switch, so it runs in its own xcodebuild call.
+    @Suite(.enabled(if: ProcessInfo.processInfo.environment["TOOL_CHECK_SWITCHES"] == "bad-host", "Runs in its own call"))
+    struct WithABadHost {
+        @Test func saysItCouldNotReachTheAPI() async throws {
+            let run = try await harness.turningOn([.badHost]).runTool("GetOrderStatusIntent")
+            #expect(run.value == "Couldn't reach ParcelPal right now.")
+            #expect(run.outcome?.hasPrefix("unreachable") == true)
+        }
+    }
+}
+```
+
+```bash
+xcodebuild test -project ParcelPal.xcodeproj -scheme ParcelPalEvals \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.3'
+TEST_RUNNER_TOOL_CHECK_SWITCHES=bad-host xcodebuild test -project ParcelPal.xcodeproj -scheme ParcelPalEvals \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.3' -only-testing:ParcelPalEvals/ToolChecks/WithABadHost
+```
+
+- **`runTool` really performs the tool** and accepts `requestConfirmation` by itself. Never check a tool that changes something unless the app uses test data.
+- Put files that `import SiriEvaluations` inside `#if canImport(SiriEvaluations)`, or the target won't build for the Simulator.
+- On the Simulator, one test process launches the app with one set of switches. A second set throws `ToolCheckError.switchesDiffer`.
+- The error sentence is your tool's own: use the one it says when the API can't be reached.
+- "served from cache" in the outcome means the live API wasn't asked. Clear the cache or launch fresh before you call the tool proven.
+- `badHost` comes from the switch file under [Prove the checks can fail](#prove-the-checks-can-fail-negative-control).
+
+**Say what this proves:** the tool is in the app and answers. Whether Siri picks it, and what Siri says, takes the evaluations below on a phone. Never report a tool check as a Siri pass rate.
 
 ## Write the test
 
@@ -136,9 +202,14 @@ Find the device UDID with `xcrun devicectl list devices`. A result bundle path t
 | "answered without calling the tool" | Reply passed but the tool wasn't called: Siri answered from the Spotlight index. Remove the answer from the index. |
 | "Informational: not counted toward the exit status." | An `appNotNamed` evaluation. Its pass rate is a finding only. |
 | "Negative control: … as expected." | Every complete run's reply check failed, so the checks can fail. "the checks can't be trusted" means the broken app still passed: fix the checks before believing any pass rate. |
-| Outcome "succeeded (served from cache)" | What the tool recorded via `ToolOutcomeLog`: every call in that run, oldest first, separated by "; " (the harness clears the log at each launch). "tool outcome missing" means no `ToolOutcomeView` on screen. |
+| "Negative control: … so it proves nothing" | No call was recorded, or no run completed. The reply check failed for some other reason. Exits 1 when no call was recorded. |
+| "as expected, but no tool call failed" | The control passed, yet the tool worked. If the switch was meant to break it, the app didn't read the switch. |
+| "did not start: …" | The app crashed or never showed its ready signal, so Siri was never asked. The evaluation fails; fix the launch. |
+| "failed, and no evaluation result shows why" | A failed tool check, a test that stopped before Siri answered, or a test whose evaluations pass but something else in it failed. Counts as a failure. |
+| "expected call not recorded, but a tool of the app ran" | Another tool may have answered. Read the outcome's bracket for its name. |
+| Outcome "succeeded (served from cache) at 3:01:22 PM [GetOrderStatusIntent 0.4 s]" | What the tool recorded via `ToolOutcomeLog`: every call in that run, oldest first, separated by "; " (the harness clears the log at each launch). "tool outcome missing" means no `ToolOutcomeView` on screen. |
 
-Exit codes: 0 all passed; 1 a required run failed or a negative control's reply check passed (`--fail-on real` ignores cut-short runs); 2 no evaluations or unreadable bundle, which is never a pass; 64 bad usage. Add `--json` for machine-readable output.
+Exit codes: 0 all passed; 1 a required run failed, a run did not start, a test failed and no result shows why, or a negative control's reply check passed or proved nothing (`--fail-on real` ignores cut-short runs); 2 no evaluations, only informational ones that never started, or an unreadable bundle, which is never a pass; 64 bad usage. Add `--json` for machine-readable output.
 
 ## Common mistakes
 
@@ -152,4 +223,5 @@ Exit codes: 0 all passed; 1 a required run failed or a negative control's reply 
 | Reading `EvalSwitch` in release builds | Wrap the check in `#if DEBUG \|\| SIRI_AI_EVAL_SWITCHES` |
 | Expo negative control passes the reply check every run | The Release build compiled the switch out. Guard it with `#if DEBUG \|\| SIRI_AI_EVAL_SWITCHES` and pass `SIRI_AI_EVAL_SWITCHES=YES` to `xcodebuild test` |
 | Reporting Xcode's pass rate alone | Report the real pass rate and how many runs were cut short |
-| Running on the Simulator | Physical device only |
+| Running Siri evaluations on the Simulator | Physical device only. On the Simulator, use `syrup-ai-eval check` and `runTool` |
+| Telling the owner to wait for a phone | Run the two checks under "Before you have a phone" now |

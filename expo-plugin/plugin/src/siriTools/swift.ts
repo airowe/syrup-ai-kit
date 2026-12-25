@@ -1,4 +1,14 @@
-import type { ScalarType, SiriToolsDeclaration, ToolDeclaration, ToolParameter } from './declaration';
+import {
+  type InterfaceOnlyTool,
+  type RequestTool,
+  type ScalarType,
+  type SiriToolsDeclaration,
+  type ToolDeclaration,
+  type ToolParameter,
+  answerFunction,
+  enumName,
+  intentName,
+} from './declaration';
 
 export type GeneratedFile = { fileName: string; contents: string };
 
@@ -14,6 +24,11 @@ const SWIFT_TYPES: Record<ScalarType, string> = {
   date: 'Date',
 };
 
+/** Swift's lexer stops at a raw control character, in a string literal and where an `#if` is off as well. */
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/g;
+
+const unicodeEscape = (character: string) => `\\u{${character.charCodeAt(0).toString(16).toUpperCase()}}`;
+
 /** A Swift string literal that reads exactly as `value`, with nothing interpolated. */
 export function swiftString(value: string): string {
   const escaped = value
@@ -21,16 +36,13 @@ export function swiftString(value: string): string {
     .replace(/"/g, '\\"')
     .replace(/\n/g, '\\n')
     .replace(/\r/g, '\\r')
-    .replace(/\t/g, '\\t');
+    .replace(/\t/g, '\\t')
+    .replace(CONTROL_CHARACTER, unicodeEscape);
   return `"${escaped}"`;
 }
 
-const upperFirst = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
-const intentName = (tool: ToolDeclaration) => `${tool.name}Intent`;
-const enumName = (tool: ToolDeclaration, parameter: ToolParameter) => `${tool.name}${upperFirst(parameter.name)}`;
-
 function swiftType(tool: ToolDeclaration, parameter: ToolParameter): string {
-  return parameter.type === 'enum' ? enumName(tool, parameter) : SWIFT_TYPES[parameter.type];
+  return parameter.type === 'enum' ? enumName(tool.name, parameter.name) : SWIFT_TYPES[parameter.type];
 }
 
 /** How a parameter is handed to the request: enums by their raw value, everything else as itself. */
@@ -53,7 +65,7 @@ function valuesSwift(parameters: ToolParameter[]): string {
 }
 
 function enumSwift(tool: ToolDeclaration, parameter: Extract<ToolParameter, { type: 'enum' }>): string {
-  const name = enumName(tool, parameter);
+  const name = enumName(tool.name, parameter.name);
   const cases = Object.keys(parameter.cases);
   const displays = Object.entries(parameter.cases).map(([key, title]) => `        .${key}: ${swiftString(title)},\n`);
   return `
@@ -66,25 +78,9 @@ ${displays.join('')}    ]
 `;
 }
 
-/**
- * One tool intent: Siri fills the parameters, the intent calls the API, and the reply template becomes the answer.
- * A `dialog` tool has Siri speak the answer and end the turn; a `value` tool hands it to Siri, which can chain tools.
- */
-export function toolSwift(tool: ToolDeclaration): string {
-  const enums = tool.parameters.flatMap((parameter) => (parameter.type === 'enum' ? [enumSwift(tool, parameter)] : []));
-  return `${HEADER}
-#if SIRI_AI_PREVIEW
-import AppIntents
-import Foundation
-import SyrupAIKit
-
-@AppIntent(.tool)
-struct ${intentName(tool)}: AppIntent {
-    static let title: LocalizedStringResource = ${swiftString(tool.title)}
-    static let description = IntentDescription(${swiftString(tool.description)})
-${tool.parameters.map((parameter) => parameterSwift(tool, parameter)).join('')}
-    func perform() async throws -> some IntentResult & ReturnsValue<String>${tool.returns === 'dialog' ? ' & ProvidesDialog' : ''} {
-        let request = SiriToolsGenerated.Request(
+/** `let answer`, from the API: the request with what Siri filled in, and the reply template filled from the response. */
+function requestAnswerSwift(tool: RequestTool): string {
+  return `        let request = SiriToolsGenerated.Request(
             method: ${swiftString(tool.request.method)},
             url: ${swiftString(tool.request.url)},
             values: ${valuesSwift(tool.parameters)},
@@ -92,7 +88,78 @@ ${tool.parameters.map((parameter) => parameterSwift(tool, parameter)).join('')}
         )
         let answer = await SiriToolsGenerated.tool.answer {
             try SiriToolsGenerated.reply(${swiftString(tool.reply)}, from: try await request.send())
-        }
+        }`;
+}
+
+/** What the developer's function takes for a parameter: an enum arrives as its raw value. */
+function answerParameter(parameter: ToolParameter): string {
+  return `${parameter.name}: ${parameter.type === 'enum' ? 'String' : SWIFT_TYPES[parameter.type]}`;
+}
+
+/** What the tool passes the developer's function for a parameter, under the parameter's name. */
+function answerArgument(parameter: ToolParameter): string {
+  return `${parameter.name}: ${parameter.name}${parameter.type === 'enum' ? '.rawValue' : ''}`;
+}
+
+/** The function the developer writes in `enum SiriToolAnswers` for an interface-only tool. */
+function answerSignature(tool: InterfaceOnlyTool): string {
+  const parameters = tool.parameters.map(answerParameter).join(', ');
+  return `static func ${answerFunction(tool.name)}(${parameters}) async throws -> String`;
+}
+
+function answerCallSwift(tool: InterfaceOnlyTool): string {
+  const call = `SiriToolAnswers.${answerFunction(tool.name)}`;
+  if (tool.parameters.length === 0) return `${call}()`;
+  const lines = tool.parameters.map((parameter) => `                ${answerArgument(parameter)}`);
+  return `${call}(\n${lines.join(',\n')}\n            )`;
+}
+
+/**
+ * `let answer`, from the function the developer writes. The tool reads the bad-host switch itself, as the request
+ * code does for a request tool, so that function needs no `#if`.
+ */
+function developerAnswerSwift(tool: InterfaceOnlyTool): string {
+  return `        let answer = await SiriToolsGenerated.tool.answer {
+            #if DEBUG || SIRI_AI_EVAL_SWITCHES
+            if SiriToolsGenerated.badHost.isOn() { throw ToolFailure.unreachable }
+            #endif
+            return try await ${answerCallSwift(tool)}
+        }`;
+}
+
+function headerSwift(tool: ToolDeclaration): string {
+  if (tool.request !== undefined) return HEADER;
+  return `${HEADER}
+//
+// This tool answers from a function that you write in \`enum SiriToolAnswers\`. Put it in a Swift folder of your own:
+// prebuild replaces this folder. Its exact signature:
+//
+//     ${answerSignature(tool)}
+//
+// The function only reads. A tool that changes something is written by hand, asks Siri to confirm with requestConfirmation,
+// and has "handWritten": true in the declaration.`;
+}
+
+/**
+ * One tool intent: Siri fills the parameters, and the answer comes from the API through the reply template or, for
+ * an interface-only tool, from the developer's function. A `dialog` tool has Siri speak the answer and end the turn;
+ * a `value` tool hands it to Siri, which can chain tools.
+ */
+export function toolSwift(tool: ToolDeclaration): string {
+  const enums = tool.parameters.flatMap((parameter) => (parameter.type === 'enum' ? [enumSwift(tool, parameter)] : []));
+  return `${headerSwift(tool)}
+#if SIRI_AI_PREVIEW
+import AppIntents
+import Foundation
+import SyrupAIKit
+
+@AppIntent(.tool)
+struct ${intentName(tool.name)}: AppIntent {
+    static let title: LocalizedStringResource = ${swiftString(tool.title)}
+    static let description = IntentDescription(${swiftString(tool.description)})
+${tool.parameters.map((parameter) => parameterSwift(tool, parameter)).join('')}
+    func perform() async throws -> some IntentResult & ReturnsValue<String>${tool.returns === 'dialog' ? ' & ProvidesDialog' : ''} {
+${tool.request === undefined ? developerAnswerSwift(tool) : requestAnswerSwift(tool)}
         return .result(value: answer${tool.returns === 'dialog' ? ', dialog: "\\(answer)"' : ''})
     }
 }
@@ -231,10 +298,10 @@ private extension CharacterSet {
 `;
 }
 
-/** The shared support file, then one file per tool, in declaration order. */
+/** The shared support file, then one file per generated tool, in declaration order. */
 export function siriToolFiles(declaration: SiriToolsDeclaration, appName: string): GeneratedFile[] {
   return [
     { fileName: SUPPORT_FILE, contents: supportSwift(appName) },
-    ...declaration.tools.map((tool) => ({ fileName: `${intentName(tool)}.swift`, contents: toolSwift(tool) })),
+    ...declaration.tools.map((tool) => ({ fileName: `${intentName(tool.name)}.swift`, contents: toolSwift(tool) })),
   ];
 }
