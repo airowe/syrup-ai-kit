@@ -15,7 +15,7 @@ const pkg = require('../../../package.json');
 
 const FIXTURES = path.join(__dirname, 'fixtures');
 const FLAG = 'SIRI_AI_PREVIEW';
-const TESTED_VERSION = '0.4.0';
+const TESTED_VERSION = '0.5.0';
 
 /** What the Xcode project holds once each step has run. */
 const PACKAGE = 'https://github.com/airowe/syrup-ai-kit';

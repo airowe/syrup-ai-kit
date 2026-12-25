@@ -39,7 +39,7 @@ app-intents/AddToListIntent.swift              a hand-written tool, for one that
 
 | Way | Status | Your answer runs in | Use when |
 |---|---|---|---|
-| **Swift function** for a generated tool | **Experimental**, from the release after 0.4.2. The generated Swift is type-checked; no phone run yet. | Swift | A tool that reads something and answers. |
+| **Swift function** for a generated tool | **Experimental**, from 0.5.0. The generated Swift is type-checked; no phone run yet. | Swift | A tool that reads something and answers. |
 | **Swift tool** in `app-intents/` | **Works today.** The example's cart tool passes 5 of 5 on a device. | Swift | Now, for any tool. Always for one that changes something. |
 | **`request` + `reply`** in the declaration | **Experimental** ([#8](https://github.com/airowe/syrup-ai-kit/pull/8), shipped in 0.3.0). A generated tool passed 5 of 5 on a device. | Generated Swift that makes one HTTP call | A public API at one fixed `https` host that needs no credentials. |
 | **`javascript`** in the declaration | **Planned, not built.** | Your app's JavaScript | Once it ships: any tool, using your existing JS code. |

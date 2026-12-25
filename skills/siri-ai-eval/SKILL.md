@@ -18,7 +18,7 @@ Setup: add a UI Testing Bundle target (for example `ParcelPalEvals`) that target
 
 ## Before you have a phone
 
-Two checks need no phone and no Siri. They need the kit release after 0.4.2. Do them first even when there is a phone: they take seconds, and most tool bugs aren't about Siri's choice.
+Two checks need no phone and no Siri. They need kit 0.5.0 or later. Do them first even when there is a phone: they take seconds, and most tool bugs aren't about Siri's choice.
 
 **1. Read the built app.** Build it for the Simulator, then:
 

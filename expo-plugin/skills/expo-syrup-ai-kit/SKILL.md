@@ -76,7 +76,7 @@ The dialog makes Siri say the answer word for word and end its turn. If an App S
 
 ## Implementing tools from `siri-tools.json`
 
-A `siri-tools.json` from the siri-ai-discover skill is the tools' interface. Pass the file to the plugin as it is (needs the plugin release after 0.4.2):
+A `siri-tools.json` from the siri-ai-discover skill is the tools' interface. Pass the file to the plugin as it is (needs plugin 0.5.0 or later):
 
 ```json
 ["expo-syrup-ai-kit", { "tools": "./siri-tools.json" }]

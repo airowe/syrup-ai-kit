@@ -36,7 +36,7 @@ A vague request ("add Siri", "make it work with Siri AI") starts with discovery:
 | `syrup-ai-eval check <App.app> --expect <Name>Intent` reads the built app: is the tool in it, and what will Siri read about it? | Does Siri pick the tool for what the person says? |
 | `harness.runTool("<Name>Intent")` on an iOS 27.3 Simulator runs the tool without Siri: does it answer, and fail as it should? | Does its answer reach the person, in Siri's words? |
 
-Both need the kit release after 0.4.2. Do both before asking for the phone, and never report either as proof that Siri works.
+Both need kit 0.5.0 or later. Do both before asking for the phone, and never report either as proof that Siri works.
 
 ## 3. Tell the person what the preview allows
 

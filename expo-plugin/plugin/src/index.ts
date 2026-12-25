@@ -17,7 +17,7 @@ import {
 const pkg = require('../../package.json');
 
 /** The SyrupAIKit release this plugin version was tested with. */
-const DEFAULT_VERSION = '0.4.0';
+const DEFAULT_VERSION = '0.5.0';
 
 /** Leaves an option unset, as leaving it out does, so `condition && value` works in app.config.js. */
 type Unset = false | null;

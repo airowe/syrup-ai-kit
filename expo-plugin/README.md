@@ -56,7 +56,7 @@ SIRI_AI_PREVIEW=1 CP_CACHE_DIR="$PWD/.cp-cache" LANG=en_US.UTF-8 npx expo prebui
 ## Options
 
 ```json
-["expo-syrup-ai-kit", { "version": "0.4.2", "preview": true }]
+["expo-syrup-ai-kit", { "version": "0.5.0", "preview": true }]
 ```
 
 | Option | Default | What it does |
@@ -248,7 +248,7 @@ At prebuild the plugin writes one Swift tool per entry, plus a shared `SiriTools
 
 ## Implementing the tools discovery proposes
 
-The `siri-ai-discover` skill writes each tool's interface to `siri-tools.json`, and leaves how the tool gets its answer to your code. From the release after 0.4.2, pass that file to `tools` as it is:
+The `siri-ai-discover` skill writes each tool's interface to `siri-tools.json`, and leaves how the tool gets its answer to your code. From 0.5.0, pass that file to `tools` as it is:
 
 | The entry has | Prebuild writes | You write |
 |---|---|---|
@@ -326,7 +326,7 @@ Install them with the other Syrup AI Kit skills, including `siri-ai`, the one to
 
 ## Upgrading from 0.4
 
-- **Set `"version"` to the new SyrupAIKit release** to get the tool's name and time in outcome lines. The plugin still pins the kit to 0.4.x by default.
+- **The plugin now installs SyrupAIKit 0.5.x by default.** It used to be 0.4.x. If your options set `"version"`, change it to `"0.5.0"` to get the tool's name and time in outcome lines.
 - **Mark hand-written tools.** If a declaration passed to `tools` lists a tool you wrote yourself, add `"handWritten": true` to its entry, or the build fails with "invalid redeclaration".
 - **Prebuild stops on options it used to ignore:** unknown names, wrong kinds of value, and a second `expo-syrup-ai-kit` entry with options.
 - **`SIRI_AI_PREVIEW=true` and `yes` now turn the preview on.** Check your build profiles: such a build runs only on iOS 27.3 or later. `0`, `false` and `no` leave it off, and any other value stops an iOS prebuild.

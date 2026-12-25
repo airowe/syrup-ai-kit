@@ -47,7 +47,7 @@ Simulator), makes the phone summary harder to misread, and records enough about 
 - Fixtures cut from real builds or bundles hold no home-folder path, user name, team ID, device name or UDID. A
   test enforces it (section 4).
 - TDD: a failing test first, for every behaviour.
-- Generated Swift uses only API that exists in SyrupAIKit 0.4.0, because the plugin pins Expo apps to 0.4.x.
+- Generated Swift uses only API that exists in SyrupAIKit 0.4.0, because an Expo app can still pin the kit to 0.4.x. The plugin's default is 0.5.x from 0.5.0.
 
 ## Approaches considered
 

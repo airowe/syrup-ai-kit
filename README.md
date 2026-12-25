@@ -112,10 +112,10 @@ Step-by-step setup for the Mac, the iPhone, native and Expo apps, and the agent 
 Add `https://github.com/airowe/syrup-ai-kit` in Xcode (File > Add Package Dependencies), or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/airowe/syrup-ai-kit", from: "0.4.2")
+.package(url: "https://github.com/airowe/syrup-ai-kit", from: "0.5.0")
 ```
 
-Until 1.0, minor versions may change the API, since Apple may still change its Siri AI APIs during the preview. Pin with `.upToNextMinor(from: "0.4.2")` if you need stability.
+Until 1.0, minor versions may change the API, since Apple may still change its Siri AI APIs during the preview. Pin with `.upToNextMinor(from: "0.5.0")` if you need stability.
 
 ### Who can use your tools today
 
@@ -241,7 +241,7 @@ The example app uses a public API with no sign-in, so none of this has been test
 
 ## Check before you need a phone
 
-Most tool bugs have nothing to do with which tool Siri picks. Two checks find them on the Mac. Both need the release after 0.4.2.
+Most tool bugs have nothing to do with which tool Siri picks. Two checks find them on the Mac. Both need 0.5.0 or later.
 
 | Check | What it finds | What it can't show |
 |---|---|---|
