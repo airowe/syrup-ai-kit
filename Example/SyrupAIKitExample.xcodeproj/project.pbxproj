@@ -7,139 +7,142 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1D7FA5240FA50AD07B7060BE /* EvalSwitches.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DC5E1289FDD12D06286620 /* EvalSwitches.swift */; };
-		1EF100C5096A3510B0E962B6 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A5DEA62A1D9735AB089C37 /* App.swift */; };
-		3589937A5B6EBFB5CC2A4972 /* EvalSwitches.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DC5E1289FDD12D06286620 /* EvalSwitches.swift */; };
-		65A4771CBD78CF2C458C71FA /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 750927A57CE0055671054C6D /* Foundation.framework */; };
-		98568A312ADD12966F89084B /* CartEvaluationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248D87722D1F373DD801376F /* CartEvaluationTests.swift */; };
-		AB6FE3E358DA660C9F2809EF /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 750927A57CE0055671054C6D /* Foundation.framework */; };
-		B3BE143F588B99ECBACDA141 /* SyrupAIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 25F9EE34BA6B40C07BD2561C /* SyrupAIKit */; };
-		CB9939705EEBC19B2C079FD8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9D2CD67A781978BAF4A2B6 /* ContentView.swift */; };
-		DEF68EFE95E26689C05CAA60 /* GetCartIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECDDDEE41698E3853D7918EB /* GetCartIntent.swift */; };
-		F24DD0EAC756AE56539E7BB6 /* DemoAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC5C62A33A463E2FE107E13 /* DemoAPI.swift */; };
-		FE14CB45D0B85F901E54A5EC /* SyrupAIEvalKit in Frameworks */ = {isa = PBXBuildFile; productRef = DAA075A0E738EC5136756915 /* SyrupAIEvalKit */; };
+		1B3BA4E97009252ED59ABAEA /* SyrupAIEvalKit in Frameworks */ = {isa = PBXBuildFile; productRef = 015A5FF0D2938D9BF99FF0F2 /* SyrupAIEvalKit */; };
+		24A6324FDD6009AC426298EB /* CartToolChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C7C9CCBE4A5D2C807CF564 /* CartToolChecks.swift */; };
+		3088219B05EDA663217C2D30 /* DemoAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6E610C165B781BE19E0C62F /* DemoAPI.swift */; };
+		6D8C140F3BBB9F74A0ADA5CE /* EvalSwitches.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9968488C44232C374D8F50 /* EvalSwitches.swift */; };
+		8B4B89ACF1FF7F31D18514BB /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2F39DB8F8A8D66923FEC1D4 /* Foundation.framework */; };
+		A06902C99623A039FB876F49 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD6DFAFE8B9AD9CF5F64116 /* ContentView.swift */; };
+		AD807E307F18148D87DCFDD4 /* EvalSwitches.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9968488C44232C374D8F50 /* EvalSwitches.swift */; };
+		B09B0C8B088DED29A418B2E1 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2F39DB8F8A8D66923FEC1D4 /* Foundation.framework */; };
+		BD120201CA819ADDF48E1EE8 /* SyrupAIKit in Frameworks */ = {isa = PBXBuildFile; productRef = C5CC4323A74DF0B6FC811283 /* SyrupAIKit */; };
+		CF910914F7560B2FB1AD9871 /* GetCartIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A5362A4FFF75F026A08CA4 /* GetCartIntent.swift */; };
+		DCCE1890018BFF5B2C4AA2C4 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA255438A92EA479E5C89F6 /* App.swift */; };
+		F72C2B0BFEEBA52ECF4F9705 /* CartEvaluationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE35F264D6EAE90FB216D355 /* CartEvaluationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		966D6888158F62DAE21A26AD /* PBXContainerItemProxy */ = {
+		8C0329CB20F25266E9738826 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = C13189DBE7BDADA130B5621D /* Project object */;
+			containerPortal = B9F5F77E99569F86555A78CC /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 204637C512EAB9355AA4590B;
+			remoteGlobalIDString = 2E15003333ADB2FEBAB3AA96;
 			remoteInfo = SyrupAIKitExample;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		18A5DEA62A1D9735AB089C37 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
-		248D87722D1F373DD801376F /* CartEvaluationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CartEvaluationTests.swift; sourceTree = "<group>"; };
-		27DC5E1289FDD12D06286620 /* EvalSwitches.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EvalSwitches.swift; sourceTree = "<group>"; };
-		2F9D2CD67A781978BAF4A2B6 /* ContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		41338E67E5175052E39D95C0 /* SyrupAIKitExampleEvals.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SyrupAIKitExampleEvals.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		7110DEE02D550FAEB6ECEEFD /* SyrupAIKitExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SyrupAIKitExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		750927A57CE0055671054C6D /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		9CC5C62A33A463E2FE107E13 /* DemoAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoAPI.swift; sourceTree = "<group>"; };
-		ECDDDEE41698E3853D7918EB /* GetCartIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetCartIntent.swift; sourceTree = "<group>"; };
+		1BA255438A92EA479E5C89F6 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		5A9968488C44232C374D8F50 /* EvalSwitches.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EvalSwitches.swift; sourceTree = "<group>"; };
+		77A5362A4FFF75F026A08CA4 /* GetCartIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetCartIntent.swift; sourceTree = "<group>"; };
+		8CD6DFAFE8B9AD9CF5F64116 /* ContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		AE35F264D6EAE90FB216D355 /* CartEvaluationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CartEvaluationTests.swift; sourceTree = "<group>"; };
+		B6E610C165B781BE19E0C62F /* DemoAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoAPI.swift; sourceTree = "<group>"; };
+		BDA769AB1CFD8E8B43442AB3 /* SyrupAIKitExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SyrupAIKitExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D438667196E3A6108867A71E /* SyrupAIKitExampleEvals.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SyrupAIKitExampleEvals.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E2F39DB8F8A8D66923FEC1D4 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		E6C7C9CCBE4A5D2C807CF564 /* CartToolChecks.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CartToolChecks.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		07AEF8EA288CEBA0B889BC3F /* Frameworks */ = {
+		753C52187A33D127E5AF4B9D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AB6FE3E358DA660C9F2809EF /* Foundation.framework in Frameworks */,
-				FE14CB45D0B85F901E54A5EC /* SyrupAIEvalKit in Frameworks */,
+				8B4B89ACF1FF7F31D18514BB /* Foundation.framework in Frameworks */,
+				BD120201CA819ADDF48E1EE8 /* SyrupAIKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		1AAEE9101B3EBFE7ECBC6640 /* Frameworks */ = {
+		C40E80E30EFA7FCE5D924A9F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				65A4771CBD78CF2C458C71FA /* Foundation.framework in Frameworks */,
-				B3BE143F588B99ECBACDA141 /* SyrupAIKit in Frameworks */,
+				B09B0C8B088DED29A418B2E1 /* Foundation.framework in Frameworks */,
+				1B3BA4E97009252ED59ABAEA /* SyrupAIEvalKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		50F4F17F316F5ACABB08C4ED = {
+		157D6B5B1B8D8B06FF3AAFB3 /* SyrupAIKitExample */ = {
 			isa = PBXGroup;
 			children = (
-				D178986366829C1E6AC21FF5 /* Products */,
-				FF8FDF283C6399AE96AD6588 /* Frameworks */,
-				D8B7D7288B4231135921AA7B /* SyrupAIKitExample */,
-				CAF7CBDFE7635932B1C853D5 /* SyrupAIKitExampleEvals */,
-				9C5DA7D0C33E68DC7DC701A6 /* Shared */,
-			);
-			sourceTree = "<group>";
-		};
-		7B68441EE69D5FC3A75D32AC /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				750927A57CE0055671054C6D /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
-		9C5DA7D0C33E68DC7DC701A6 /* Shared */ = {
-			isa = PBXGroup;
-			children = (
-				27DC5E1289FDD12D06286620 /* EvalSwitches.swift */,
-			);
-			name = Shared;
-			path = Shared;
-			sourceTree = "<group>";
-		};
-		CAF7CBDFE7635932B1C853D5 /* SyrupAIKitExampleEvals */ = {
-			isa = PBXGroup;
-			children = (
-				248D87722D1F373DD801376F /* CartEvaluationTests.swift */,
-			);
-			name = SyrupAIKitExampleEvals;
-			path = SyrupAIKitExampleEvals;
-			sourceTree = "<group>";
-		};
-		D178986366829C1E6AC21FF5 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				7110DEE02D550FAEB6ECEEFD /* SyrupAIKitExample.app */,
-				41338E67E5175052E39D95C0 /* SyrupAIKitExampleEvals.xctest */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		D8B7D7288B4231135921AA7B /* SyrupAIKitExample */ = {
-			isa = PBXGroup;
-			children = (
-				18A5DEA62A1D9735AB089C37 /* App.swift */,
-				2F9D2CD67A781978BAF4A2B6 /* ContentView.swift */,
-				9CC5C62A33A463E2FE107E13 /* DemoAPI.swift */,
-				ECDDDEE41698E3853D7918EB /* GetCartIntent.swift */,
+				1BA255438A92EA479E5C89F6 /* App.swift */,
+				8CD6DFAFE8B9AD9CF5F64116 /* ContentView.swift */,
+				B6E610C165B781BE19E0C62F /* DemoAPI.swift */,
+				77A5362A4FFF75F026A08CA4 /* GetCartIntent.swift */,
 			);
 			name = SyrupAIKitExample;
 			path = SyrupAIKitExample;
 			sourceTree = "<group>";
 		};
-		FF8FDF283C6399AE96AD6588 /* Frameworks */ = {
+		340691FFA4CF1AD29C388A66 /* SyrupAIKitExampleEvals */ = {
 			isa = PBXGroup;
 			children = (
-				7B68441EE69D5FC3A75D32AC /* iOS */,
+				AE35F264D6EAE90FB216D355 /* CartEvaluationTests.swift */,
+				E6C7C9CCBE4A5D2C807CF564 /* CartToolChecks.swift */,
+			);
+			name = SyrupAIKitExampleEvals;
+			path = SyrupAIKitExampleEvals;
+			sourceTree = "<group>";
+		};
+		36236D60ACDF3FB85891AE37 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				55FB3392783DEE8A4DBDB0CB /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		3EF8EB5D8D358E2EAFC77A31 = {
+			isa = PBXGroup;
+			children = (
+				A1F48D04B1D57C680F6CF97A /* Products */,
+				36236D60ACDF3FB85891AE37 /* Frameworks */,
+				157D6B5B1B8D8B06FF3AAFB3 /* SyrupAIKitExample */,
+				340691FFA4CF1AD29C388A66 /* SyrupAIKitExampleEvals */,
+				69CDB2ABA7D745600A4A5085 /* Shared */,
+			);
+			sourceTree = "<group>";
+		};
+		55FB3392783DEE8A4DBDB0CB /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				E2F39DB8F8A8D66923FEC1D4 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		69CDB2ABA7D745600A4A5085 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5A9968488C44232C374D8F50 /* EvalSwitches.swift */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A1F48D04B1D57C680F6CF97A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BDA769AB1CFD8E8B43442AB3 /* SyrupAIKitExample.app */,
+				D438667196E3A6108867A71E /* SyrupAIKitExampleEvals.xctest */,
+			);
+			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		204637C512EAB9355AA4590B /* SyrupAIKitExample */ = {
+		2E15003333ADB2FEBAB3AA96 /* SyrupAIKitExample */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 2B95B2CA4281CE939BFE99FE /* Build configuration list for PBXNativeTarget "SyrupAIKitExample" */;
+			buildConfigurationList = 5CB4A6E6284A413DC5E6497A /* Build configuration list for PBXNativeTarget "SyrupAIKitExample" */;
 			buildPhases = (
-				F383B8A0EF7F80166C306BB1 /* Sources */,
-				1AAEE9101B3EBFE7ECBC6640 /* Frameworks */,
-				E4A9A14034A8EDC2BB04C541 /* Resources */,
+				7B6002D23931F3BD6D9516A1 /* Sources */,
+				753C52187A33D127E5AF4B9D /* Frameworks */,
+				44C0BF14E8CF3C2D03C3E9FE /* Resources */,
 			);
 			buildRules = (
 			);
@@ -147,43 +150,43 @@
 			);
 			name = SyrupAIKitExample;
 			packageProductDependencies = (
-				25F9EE34BA6B40C07BD2561C /* SyrupAIKit */,
+				C5CC4323A74DF0B6FC811283 /* SyrupAIKit */,
 			);
 			productName = SyrupAIKitExample;
-			productReference = 7110DEE02D550FAEB6ECEEFD /* SyrupAIKitExample.app */;
+			productReference = BDA769AB1CFD8E8B43442AB3 /* SyrupAIKitExample.app */;
 			productType = "com.apple.product-type.application";
 		};
-		35672ED1135FFF7E57BD9283 /* SyrupAIKitExampleEvals */ = {
+		A9C32C2840CDAC5E0918FA4A /* SyrupAIKitExampleEvals */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A7D09B49A2F3079600B960D4 /* Build configuration list for PBXNativeTarget "SyrupAIKitExampleEvals" */;
+			buildConfigurationList = 8FA2F6042C0A13FBC1F5977D /* Build configuration list for PBXNativeTarget "SyrupAIKitExampleEvals" */;
 			buildPhases = (
-				A928836A69771C0A5E754429 /* Sources */,
-				07AEF8EA288CEBA0B889BC3F /* Frameworks */,
-				B7CB0FE183E2BA9661106C27 /* Resources */,
+				FB2F39E2FACAFA75CECA8504 /* Sources */,
+				C40E80E30EFA7FCE5D924A9F /* Frameworks */,
+				3FC8949BFFD3E07FCF032F56 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				5F5B9ADAC331DC4E4AA22C48 /* PBXTargetDependency */,
+				BB71092006926F7E0410F246 /* PBXTargetDependency */,
 			);
 			name = SyrupAIKitExampleEvals;
 			packageProductDependencies = (
-				DAA075A0E738EC5136756915 /* SyrupAIEvalKit */,
+				015A5FF0D2938D9BF99FF0F2 /* SyrupAIEvalKit */,
 			);
 			productName = SyrupAIKitExampleEvals;
-			productReference = 41338E67E5175052E39D95C0 /* SyrupAIKitExampleEvals.xctest */;
+			productReference = D438667196E3A6108867A71E /* SyrupAIKitExampleEvals.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		C13189DBE7BDADA130B5621D /* Project object */ = {
+		B9F5F77E99569F86555A78CC /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = 4106DF1BBC912B7D3B593DDA /* Build configuration list for PBXProject "SyrupAIKitExample" */;
+			buildConfigurationList = 214552E7B91FE44EAC291CAF /* Build configuration list for PBXProject "SyrupAIKitExample" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -191,31 +194,31 @@
 				en,
 				Base,
 			);
-			mainGroup = 50F4F17F316F5ACABB08C4ED;
+			mainGroup = 3EF8EB5D8D358E2EAFC77A31;
 			minimizedProjectReferenceProxies = 0;
 			packageReferences = (
-				A3DC71E2D948592215ECEEF3 /* XCLocalSwiftPackageReference ".." */,
+				B8AC17102E5B4CB7D36985DB /* XCLocalSwiftPackageReference ".." */,
 			);
 			preferredProjectObjectVersion = 100;
-			productRefGroup = D178986366829C1E6AC21FF5 /* Products */;
+			productRefGroup = A1F48D04B1D57C680F6CF97A /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				204637C512EAB9355AA4590B /* SyrupAIKitExample */,
-				35672ED1135FFF7E57BD9283 /* SyrupAIKitExampleEvals */,
+				2E15003333ADB2FEBAB3AA96 /* SyrupAIKitExample */,
+				A9C32C2840CDAC5E0918FA4A /* SyrupAIKitExampleEvals */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		B7CB0FE183E2BA9661106C27 /* Resources */ = {
+		3FC8949BFFD3E07FCF032F56 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E4A9A14034A8EDC2BB04C541 /* Resources */ = {
+		44C0BF14E8CF3C2D03C3E9FE /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -225,151 +228,41 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A928836A69771C0A5E754429 /* Sources */ = {
+		7B6002D23931F3BD6D9516A1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				98568A312ADD12966F89084B /* CartEvaluationTests.swift in Sources */,
-				1D7FA5240FA50AD07B7060BE /* EvalSwitches.swift in Sources */,
+				DCCE1890018BFF5B2C4AA2C4 /* App.swift in Sources */,
+				A06902C99623A039FB876F49 /* ContentView.swift in Sources */,
+				3088219B05EDA663217C2D30 /* DemoAPI.swift in Sources */,
+				CF910914F7560B2FB1AD9871 /* GetCartIntent.swift in Sources */,
+				6D8C140F3BBB9F74A0ADA5CE /* EvalSwitches.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		F383B8A0EF7F80166C306BB1 /* Sources */ = {
+		FB2F39E2FACAFA75CECA8504 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1EF100C5096A3510B0E962B6 /* App.swift in Sources */,
-				CB9939705EEBC19B2C079FD8 /* ContentView.swift in Sources */,
-				F24DD0EAC756AE56539E7BB6 /* DemoAPI.swift in Sources */,
-				DEF68EFE95E26689C05CAA60 /* GetCartIntent.swift in Sources */,
-				3589937A5B6EBFB5CC2A4972 /* EvalSwitches.swift in Sources */,
+				F72C2B0BFEEBA52ECF4F9705 /* CartEvaluationTests.swift in Sources */,
+				24A6324FDD6009AC426298EB /* CartToolChecks.swift in Sources */,
+				AD807E307F18148D87DCFDD4 /* EvalSwitches.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		5F5B9ADAC331DC4E4AA22C48 /* PBXTargetDependency */ = {
+		BB71092006926F7E0410F246 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = SyrupAIKitExample;
-			target = 204637C512EAB9355AA4590B /* SyrupAIKitExample */;
-			targetProxy = 966D6888158F62DAE21A26AD /* PBXContainerItemProxy */;
+			target = 2E15003333ADB2FEBAB3AA96 /* SyrupAIKitExample */;
+			targetProxy = 8C0329CB20F25266E9738826 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		1EB6D059C89C1AD9C215BFFE /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-		21690A06DFDEDB17383F451F /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "SyrupAIKit Example";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.syrupaikit;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		3BCEC2CCCC0D97A65AA93E66 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.syrupaikit.evals;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = SyrupAIKitExample;
-			};
-			name = Debug;
-		};
-		3F37556120767A6703F037F9 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.syrupaikit.evals;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = SyrupAIKitExample;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		43D96F337C826A780D2A91F6 /* Debug */ = {
+		0170F1AA7C2B4710680A5680 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -430,7 +323,94 @@
 			};
 			name = Debug;
 		};
-		FC17C3C242111C49C7F6E12A /* Debug */ = {
+		08A941634841880B56D90FF5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.syrupaikit.evals;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SyrupAIKitExample;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1DE0C7C3FC91D85654EA138B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.syrupaikit.evals;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SyrupAIKitExample;
+			};
+			name = Debug;
+		};
+		2E2FA4C955DEFD78B37EB774 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		84320116DE3384D8F4C967CC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -453,32 +433,56 @@
 			};
 			name = Debug;
 		};
+		EF25D19BFB2EFFC564BEE831 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "SyrupAIKit Example";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.syrupaikit;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		2B95B2CA4281CE939BFE99FE /* Build configuration list for PBXNativeTarget "SyrupAIKitExample" */ = {
+		214552E7B91FE44EAC291CAF /* Build configuration list for PBXProject "SyrupAIKitExample" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				21690A06DFDEDB17383F451F /* Release */,
-				FC17C3C242111C49C7F6E12A /* Debug */,
+				0170F1AA7C2B4710680A5680 /* Debug */,
+				2E2FA4C955DEFD78B37EB774 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4106DF1BBC912B7D3B593DDA /* Build configuration list for PBXProject "SyrupAIKitExample" */ = {
+		5CB4A6E6284A413DC5E6497A /* Build configuration list for PBXNativeTarget "SyrupAIKitExample" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				43D96F337C826A780D2A91F6 /* Debug */,
-				1EB6D059C89C1AD9C215BFFE /* Release */,
+				EF25D19BFB2EFFC564BEE831 /* Release */,
+				84320116DE3384D8F4C967CC /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A7D09B49A2F3079600B960D4 /* Build configuration list for PBXNativeTarget "SyrupAIKitExampleEvals" */ = {
+		8FA2F6042C0A13FBC1F5977D /* Build configuration list for PBXNativeTarget "SyrupAIKitExampleEvals" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3F37556120767A6703F037F9 /* Release */,
-				3BCEC2CCCC0D97A65AA93E66 /* Debug */,
+				08A941634841880B56D90FF5 /* Release */,
+				1DE0C7C3FC91D85654EA138B /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -486,24 +490,24 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		A3DC71E2D948592215ECEEF3 /* XCLocalSwiftPackageReference ".." */ = {
+		B8AC17102E5B4CB7D36985DB /* XCLocalSwiftPackageReference ".." */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ..;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		25F9EE34BA6B40C07BD2561C /* SyrupAIKit */ = {
+		015A5FF0D2938D9BF99FF0F2 /* SyrupAIEvalKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A3DC71E2D948592215ECEEF3 /* XCLocalSwiftPackageReference ".." */;
-			productName = SyrupAIKit;
-		};
-		DAA075A0E738EC5136756915 /* SyrupAIEvalKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A3DC71E2D948592215ECEEF3 /* XCLocalSwiftPackageReference ".." */;
+			package = B8AC17102E5B4CB7D36985DB /* XCLocalSwiftPackageReference ".." */;
 			productName = SyrupAIEvalKit;
+		};
+		C5CC4323A74DF0B6FC811283 /* SyrupAIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B8AC17102E5B4CB7D36985DB /* XCLocalSwiftPackageReference ".." */;
+			productName = SyrupAIKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = C13189DBE7BDADA130B5621D /* Project object */;
+	rootObject = B9F5F77E99569F86555A78CC /* Project object */;
 }

@@ -14,7 +14,7 @@ If you are a coding agent, follow [For coding agents](#for-coding-agents) at the
 | Need | Why |
 |---|---|
 | A Mac with **Xcode 27.3 or later** | The Siri AI Developer Preview APIs (`@AppIntent(.tool)`) are only in the 27.3 SDKs. |
-| An **iPhone on iOS 27.3 or later** | Siri AI and Siri Evaluations don't run on the Simulator. |
+| An **iPhone on iOS 27.3 or later** | Siri AI and Siri Evaluations don't run on the Simulator. You can [check the tools](README.md#check-before-you-need-a-phone) without one. |
 | On the iPhone: **Siri AI on**, **Developer Mode on**, and **Settings > Developer > Enable UI Automation on** | Siri Evaluations drives Siri through UI automation. |
 | An Apple Developer team signed in to Xcode | To install the app and the evaluation runner on the phone. |
 | An iPhone that supports Apple Intelligence, set to a [language Siri AI supports](README.md#who-can-use-your-tools-today), outside the EU | Siri AI isn't available otherwise. |
@@ -33,10 +33,10 @@ xcrun --sdk iphoneos --show-sdk-version   # 27.3 or later
 In Xcode, choose File > Add Package Dependencies and enter `https://github.com/airowe/syrup-ai-kit`. Or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/airowe/syrup-ai-kit", .upToNextMinor(from: "0.4.2"))
+.package(url: "https://github.com/airowe/syrup-ai-kit", .upToNextMinor(from: "0.5.0"))
 ```
 
-- Link **`SyrupAIKit`** to the app target. It supports iOS 17 and later, and tool code needs iOS 27.3.
+- Link **`SyrupAIKit`** to the app target. It supports iOS 17 and later, and tool code needs iOS 27.3. If your app targets an older version, put `@available(iOS 27.3, macOS 27.3, visionOS 27.3, *)` before `@AppIntent(.tool)`. Don't use `#if SIRI_AI_PREVIEW`: only the Expo plugin sets that condition, so in a native app it always leaves the tool out.
 - Link **`SyrupAIEvalKit`** to a UI Testing Bundle target. It's only needed for evaluations.
 - Before 1.0, minor versions may change the API, because Apple may still change its APIs during the preview. That's why the requirement above is up to the next minor.
 
@@ -66,7 +66,8 @@ npx expo-app-intents init --examples minimal
 
 - `preview: true` turns on the Developer Preview code: it adds the `SIRI_AI_PREVIEW` Swift condition and sets the app target to iOS 27.3. Setting `SIRI_AI_PREVIEW=1` in the environment does the same, without committing it.
 - `evals` is optional. It adds a UI test target for Siri Evaluations that compiles the `.swift` files in `siri-evals/`. Create that folder with at least one test before you prebuild.
-- `tools` (experimental) generates tools from a `siri-tools.json`. Leave it out until you have one.
+- `tools` (experimental) generates tools from a `siri-tools.json`, such as the one `siri-ai-discover` writes. Leave it out until you have one.
+- Prebuild stops on an option it doesn't know and lists every problem.
 
 Generate the native project and build to the phone:
 
@@ -144,7 +145,15 @@ grep -c 'SIRI_AI_PREVIEW' ios/*.xcodeproj/project.pbxproj # 1 or more: the previ
 ls ios/*.xcodeproj/xcshareddata/xcschemes/                # <App>Evals.xcscheme, if you set evals
 ```
 
-**On the phone:** add a tool (the plugin README's "A first tool" works as-is). Build, then ask Siri a question that names the app. If Siri never calls the tool, check that the preview is on: without it, `#if SIRI_AI_PREVIEW` leaves the tool out.
+**Before the phone:** build the app for the Simulator, then list the tools Siri will see in it:
+
+```bash
+swift run --package-path <syrup-ai-kit checkout> syrup-ai-eval check <path to MyApp.app> --expect <Name>Intent
+```
+
+It exits 1 when the tool is missing or compiled out. A tool check then runs the tool on the Simulator. See [Check before you need a phone](README.md#check-before-you-need-a-phone).
+
+**On the phone:** add a tool (the plugin README's "A first tool" works as-is). Build, then ask Siri a question that names the app. If Siri never calls the tool, check the built app as above. In an Expo app, a missing tool usually means the preview was off: without it, `#if SIRI_AI_PREVIEW` leaves the tool out.
 
 **Evaluations:**
 
@@ -170,7 +179,7 @@ Follow these steps in order. Stop and ask the person at each **Ask** step, becau
 4. **Install the kit** (section 2a or 2b).
    - Expo: use `npx expo install`, or `bunx expo install` when `bun.lock` is present, never `npm install`. Run `npx expo-app-intents init --examples minimal` unless `app-intents/AppIntentsSetup.swift` already exists. Add the plugins to the app config, never to `ios/`.
    - Native: add the package in `Package.swift` or the project, and link the targets as described.
-5. **Prebuild and verify** with the commands in section 4, and report each output to the person. A count of 0 means the step failed: say so, don't move on.
+5. **Prebuild and verify** with the commands in section 4, `syrup-ai-eval check` included once the app has a tool, and report each output to the person. A count of 0 means the step failed: say so, don't move on.
 6. **Ask** the person to set up the phone: Siri AI, Developer Mode and Enable UI Automation on, plugged in and unlocked. Its language must be one Siri AI supports, and it must be outside the EU. If Siri never calls the tool, check these before changing code. Also ask for the device and team to build with. Pass the device UDID and team ID on the command line only, and never write them into files that get committed.
 7. **Build to the phone** (`npx expo run:ios --device`, or `xcodebuild` with `-allowProvisioningUpdates`). If the build asks to sign in or to accept a license, **ask** the person to do it.
 8. **Next:** use `siri-ai-discover` to choose tools, `docs/implementing-tools.md` to write them, and `siri-ai-eval` to prove each one on the phone.

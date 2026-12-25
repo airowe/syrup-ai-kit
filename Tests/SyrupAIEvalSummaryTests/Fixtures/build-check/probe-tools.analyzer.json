@@ -1,0 +1,23 @@
+{
+  "findings": [
+    {
+      "rule": "SMA201",
+      "subject": "RefreshCartIntent",
+      "message": "'RefreshCartIntent' has no description, so Siri only has its title to decide when to use it. Add a 'description' that says what it does and when to use it."
+    },
+    {
+      "rule": "SMA202",
+      "subject": "RefreshCartIntent.cartId",
+      "message": "Parameter 'cartId' of 'RefreshCartIntent' has no description. Say what value it expects, with an example if the format matters."
+    },
+    {
+      "rule": "SMA202",
+      "subject": "SearchProductsIntent.limit",
+      "message": "Parameter 'limit' of 'SearchProductsIntent' has no description. Say what value it expects, with an example if the format matters."
+    }
+  ],
+  "ruleFixes": {
+    "SMA201": "Add a 'description' that says what the tool does and when to use it.",
+    "SMA202": "Say what value each parameter expects, with an example if the format matters."
+  }
+}

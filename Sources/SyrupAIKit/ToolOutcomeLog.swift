@@ -8,6 +8,8 @@ import Foundation
 public struct ToolOutcomeLog: @unchecked Sendable {
     private let defaults: UserDefaults
     private let key: String
+    /// Whether a failed call's line says what kind of error was thrown. Only a debug build of the kit writes it.
+    var debug = isDebugBuild
 
     /// - Parameter arguments: the process's launch arguments. With `clearArgument` among them, the log is cleared
     ///   the first time it's made in this process, before any call is recorded.
@@ -46,7 +48,8 @@ public struct ToolOutcomeLog: @unchecked Sendable {
         return label
     }
 
-    /// Every call since the log was last cleared, oldest first, each with its time.
+    /// Every call since the log was last cleared, oldest first. Each has its outcome and notes, its time, then
+    /// its tool and how long it took: "succeeded (served from cache) at 3:01:22 PM [GetCartIntent 0.4 s]".
     public var calls: [String] { stored.calls }
 
     /// The newest call, or "none".
@@ -77,9 +80,16 @@ public struct ToolOutcomeLog: @unchecked Sendable {
         RunNotes.current?.add(detail)
     }
 
-    func record(_ outcome: String, notes: [String] = []) {
-        let detail = notes.isEmpty ? "" : " (\(notes.joined(separator: "; ")))"
-        let call = "\(outcome)\(detail) at \(Date.now.formatted(date: .omitted, time: .standard))"
+    /// Records a call as 0.4 wrote it, with no tool and no seconds. `SiriTool` records a `ToolCall`.
+    func record(_ outcome: String, notes: [String] = [], at time: String = CallLine.time()) {
+        append(CallLine.text(outcome: outcome, notes: notes, time: time))
+    }
+
+    func record(_ call: ToolCall, thrown error: (any Error)? = nil, at time: String = CallLine.time()) {
+        append(CallLine.text(for: call, thrown: error, time: time, debug: debug))
+    }
+
+    private func append(_ call: String) {
         Self.lock.withLock {
             var stored = stored
             stored.calls.append(call)
@@ -91,6 +101,12 @@ public struct ToolOutcomeLog: @unchecked Sendable {
             defaults.set(["calls": stored.calls, "dropped": stored.dropped] as [String: Any], forKey: key)
         }
     }
+
+    #if DEBUG
+    private static let isDebugBuild = true
+    #else
+    private static let isDebugBuild = false
+    #endif
 
     private static let lock = NSLock()
 

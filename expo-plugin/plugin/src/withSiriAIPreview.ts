@@ -2,6 +2,19 @@ import type { XcodeProject } from 'expo/config-plugins';
 
 export const PREVIEW_FLAG = 'SIRI_AI_PREVIEW';
 
+const ON = ['1', 'true', 'yes'];
+const OFF = ['', '0', 'false', 'no'];
+
+/**
+ * What `SIRI_AI_PREVIEW` asks for: `true` for `1`, `true` or `yes`; `false` for `0`, `false`, `no`, an empty value or
+ * no value at all; `undefined` for anything else. Its case and the spaces around it do not matter.
+ */
+export function previewFromEnvironment(env: NodeJS.ProcessEnv): boolean | undefined {
+  const value = (env[PREVIEW_FLAG] ?? '').trim().toLowerCase();
+  if (ON.includes(value)) return true;
+  return OFF.includes(value) ? false : undefined;
+}
+
 /**
  * The tool macros exist only in the iOS 27.3 SDK, and `@Property(title:description:)` needs iOS 27.3 at
  * runtime. Only the app target is raised, so prebuilt pods keep their own deployment targets.

@@ -18,6 +18,8 @@ Run these before opening a pull request:
 
 ```bash
 swift build && swift test
+scripts/typecheck-readme.sh
+expo-plugin/scripts/typecheck-siri-tools.sh
 cd expo-plugin && npm ci && npm test && npx tsc --noEmit -p plugin
 ```
 
@@ -26,6 +28,7 @@ cd expo-plugin && npm ci && npm test && npx tsc --noEmit -p plugin
 - Write the test first, then the change. Swift tests use Swift Testing; plugin tests use Jest.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for titles, for example `fix(expo-plugin): …` or `docs: …`.
 - If you ran an evaluation on a device, paste the `syrup-ai-eval summarize` output in the description. Say so if you didn't.
+- Read the tool outcomes and replies before you paste them. Notes and replies can hold a person's own data.
 - Keep claims about Siri to what a run showed. Apple's preview changes, so write down the iOS and Xcode builds you used.
 
 ## Reporting a Siri behaviour

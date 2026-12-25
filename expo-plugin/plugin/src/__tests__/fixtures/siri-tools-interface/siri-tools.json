@@ -1,0 +1,70 @@
+{
+  "appName": "Siri Spike",
+  "tools": [
+    {
+      "name": "GetUnreadNotifications",
+      "title": "Get Unread Notifications",
+      "description": "Says how many unread notifications the person has and who the latest ones are from.",
+      "parameters": [],
+      "javascript": "unread-notifications"
+    },
+    {
+      "name": "SearchMessages",
+      "title": "Search Messages",
+      "description": "Searches the person's messages and says how many match and who sent the latest one.",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "string",
+          "title": "Search Text",
+          "description": "What to search the messages for, as the person says it, like \"flight to Lisbon\"."
+        },
+        { "name": "limit", "type": "int", "title": "Number of Results" }
+      ],
+      "javascript": "search-messages"
+    },
+    {
+      "name": "GetOrders",
+      "title": "Get Orders",
+      "description": "Lists the person's orders that have a given status.",
+      "parameters": [
+        {
+          "name": "status",
+          "type": "enum",
+          "title": "Status",
+          "cases": { "processing": "Processing", "shipped": "Shipped", "delivered": "Delivered" }
+        }
+      ]
+    },
+    {
+      "name": "PlanTrip",
+      "title": "Plan Trip",
+      "description": "Says what a stay in a city would cost for the person's dates and room.",
+      "parameters": [
+        { "name": "city", "type": "string", "title": "City" },
+        { "name": "nights", "type": "int", "title": "Nights" },
+        { "name": "budget", "type": "double", "title": "Nightly Budget" },
+        { "name": "refundable", "type": "bool", "title": "Refundable Only" },
+        { "name": "checkIn", "type": "date", "title": "Check-in Date" },
+        { "name": "room", "type": "enum", "title": "Room", "cases": { "standard": "Standard", "suite": "Suite" } }
+      ],
+      "returns": "value"
+    },
+    {
+      "name": "GetOrderStatus",
+      "title": "Get Order Status",
+      "description": "Tells the person where an order is.",
+      "parameters": [{ "name": "orderNumber", "type": "string", "title": "Order Number" }],
+      "request": { "method": "GET", "url": "https://api.example.com/orders/{orderNumber}" },
+      "reply": "Order {id} is {status}."
+    },
+    {
+      "name": "MarkAllRead",
+      "title": "Mark All Read",
+      "description": "Marks every notification as read and says how many were marked.",
+      "parameters": [],
+      "javascript": "mark-all-read",
+      "handWritten": true
+    }
+  ]
+}

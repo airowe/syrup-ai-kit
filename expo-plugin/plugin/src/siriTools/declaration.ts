@@ -1,6 +1,18 @@
+import { didYouMean } from '../suggestion';
+
 export const SCALAR_TYPES = ['string', 'int', 'double', 'bool', 'date'] as const;
 export type ScalarType = (typeof SCALAR_TYPES)[number];
 const PARAMETER_TYPES = [...SCALAR_TYPES, 'enum'] as const;
+
+/** What other languages call these types, which no spelling check would connect to them. */
+const TYPE_ALIASES = {
+  number: ['int', 'double'],
+  num: ['int', 'double'],
+  integer: ['int'],
+  boolean: ['bool'],
+  float: ['double'],
+  text: ['string'],
+};
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 export type HttpMethod = (typeof METHODS)[number];
@@ -15,15 +27,23 @@ export type ToolRequest = { method: HttpMethod; url: string; body: string[] };
 const RETURNS = ['dialog', 'value'] as const;
 export type ToolReturns = (typeof RETURNS)[number];
 
-export type ToolDeclaration = {
+/** What Siri sees of a tool, whichever way it answers. */
+type ToolInterface = {
   name: string;
   title: string;
   description: string;
   parameters: ToolParameter[];
-  request: ToolRequest;
-  reply: string;
   returns: ToolReturns;
 };
+
+/** Answers from an API: the generated tool sends the request and fills the reply template from the response. */
+export type RequestTool = ToolInterface & { request: ToolRequest; reply: string };
+
+/** Interface-only: answers from `SiriToolAnswers.<function>`, which the developer writes in Swift. */
+export type InterfaceOnlyTool = ToolInterface & { request?: undefined; reply?: undefined };
+
+/** A tool the plugin generates. An entry marked `handWritten` is the developer's to write, so it is not one. */
+export type ToolDeclaration = RequestTool | InterfaceOnlyTool;
 
 export type SiriToolsDeclaration = { appName?: string; tools: ToolDeclaration[] };
 
@@ -42,7 +62,56 @@ const RESERVED = new Set(
   ).split(' ')
 );
 
-const TOOL_FIELDS = ['name', 'title', 'description', 'parameters', 'request', 'reply', 'returns'];
+/** Reserved for parameters, though Swift accepts each as the name of a function. */
+const FINE_AS_A_FUNCTION = new Set(['open', 'await', 'title', 'description', 'perform']);
+
+/**
+ * The module-level names the generated Swift uses or declares, apart from the types it names after a tool or an
+ * enum parameter. A type of the app with one of these names hides it from every generated file.
+ */
+const USED_NAMES = new Set(
+  (
+    'AppEnum AppIntent AppIntents Array Bool CFBooleanGetTypeID CFGetTypeID CharacterSet Date Dictionary ' +
+    'DisplayRepresentation Double EvalSwitch Foundation HTTPURLResponse Int IntentDescription IntentResult ' +
+    'JSONSerialization LocalizedStringResource NSNull NSNumber Parameter ProvidesDialog ReturnsValue Sendable ' +
+    'SiriTool SiriToolAnswers SiriToolsGenerated String Substring SyrupAIKit ToolFailure ' +
+    'TypeDisplayRepresentation URL URLRequest URLSession'
+  ).split(' ')
+);
+
+/**
+ * Swift looks each of these up in the app for the type of a literal that is given no other. An enum of the name
+ * stops such literals compiling, or changes their type: the generated Swift's for the first two, and the app's own
+ * for all six.
+ */
+const LITERAL_TYPE_NAMES = new Set([
+  'StringLiteralType',
+  'IntegerLiteralType',
+  'FloatLiteralType',
+  'BooleanLiteralType',
+  'UnicodeScalarType',
+  'ExtendedGraphemeClusterType',
+]);
+
+/** What every `enum <Name>: String, AppEnum` has already, so that a case of the same name does not compile. */
+const ENUM_MEMBERS = new Set([
+  'allCases',
+  'typeDisplayRepresentation',
+  'caseDisplayRepresentations',
+  'defaultResolverSpecification',
+]);
+
+const TOOL_FIELDS = [
+  'name',
+  'title',
+  'description',
+  'parameters',
+  'request',
+  'reply',
+  'returns',
+  'javascript',
+  'handWritten',
+];
 const PARAMETER_FIELDS = ['name', 'type', 'title', 'description', 'cases'];
 const REQUEST_FIELDS = ['method', 'url', 'body'];
 
@@ -58,7 +127,7 @@ function textProblem(value: unknown, path: string): string[] {
 function unknownFields(value: Json, allowed: string[], path: string): string[] {
   return Object.keys(value)
     .filter((key) => !allowed.includes(key))
-    .map((key) => `${path}: unknown field "${key}"`);
+    .map((key) => `${path}: unknown field "${key}"${didYouMean(key, allowed)}`);
 }
 
 function duplicates(names: unknown[], path: (index: number) => string): string[] {
@@ -67,9 +136,29 @@ function duplicates(names: unknown[], path: (index: number) => string): string[]
   );
 }
 
+/** Each tool is written to a file named after it, and a Mac's disk takes names that differ only by case as one. */
+function caseTwins(names: unknown[], path: (index: number) => string): string[] {
+  return names.flatMap((name, index) => {
+    if (typeof name !== 'string') return [];
+    const earlier = names.slice(0, index).filter((other): other is string => typeof other === 'string');
+    const twin = earlier.find((other) => other.toLowerCase() === name.toLowerCase());
+    return twin === undefined || earlier.includes(name)
+      ? []
+      : [`${path(index)}: "${name}" differs from "${twin}" only by case; the two would share one file`];
+  });
+}
+
+const isIdentifier = (name: unknown, pattern: RegExp): name is string =>
+  typeof name === 'string' && pattern.test(name) && !RESERVED.has(name);
+
 function identifierProblems(name: unknown, pattern: RegExp, path: string, example: string): string[] {
   if (typeof name !== 'string' || !pattern.test(name)) return [`${path}: must be a ${example}`];
   return RESERVED.has(name) ? [`${path}: "${name}" is a Swift keyword`] : [];
+}
+
+function caseNameProblems(name: string, path: string): string[] {
+  if (ENUM_MEMBERS.has(name)) return [`${path}: "${name}" is a name the Swift enum already has; rename the case`];
+  return isIdentifier(name, PROPERTY_NAME) ? [] : [`${path}: "${name}" must be a Swift case name like firstClass`];
 }
 
 function casesProblems(parameter: Json, path: string): string[] {
@@ -78,11 +167,7 @@ function casesProblems(parameter: Json, path: string): string[] {
   if (!isObject(cases) || Object.keys(cases).length === 0 || !Object.values(cases).every(isText)) {
     return [`${path}.cases: must map case names to titles, like {"economy": "Economy"}`];
   }
-  return Object.keys(cases).flatMap((name) =>
-    PROPERTY_NAME.test(name) && !RESERVED.has(name)
-      ? []
-      : [`${path}.cases: "${name}" must be a Swift case name like firstClass`]
-  );
+  return Object.keys(cases).flatMap((name) => caseNameProblems(name, `${path}.cases`));
 }
 
 /** Optional, and one line: Siri reads it to know what to fill the parameter with. */
@@ -92,14 +177,17 @@ function parameterDescriptionProblems(description: unknown, path: string): strin
   return /[\r\n]/.test(description) ? [`${path}: must be one line`] : [];
 }
 
+function typeProblems(type: unknown, path: string): string[] {
+  if ((PARAMETER_TYPES as readonly unknown[]).includes(type)) return [];
+  return [`${path}: must be one of ${PARAMETER_TYPES.join(', ')}${didYouMean(type, PARAMETER_TYPES, TYPE_ALIASES)}`];
+}
+
 function parameterProblems(parameter: unknown, path: string): string[] {
   if (!isObject(parameter)) return [`${path}: must be an object`];
   return [
     ...unknownFields(parameter, PARAMETER_FIELDS, path),
     ...identifierProblems(parameter.name, PROPERTY_NAME, `${path}.name`, 'Swift property name like orderNumber'),
-    ...((PARAMETER_TYPES as readonly unknown[]).includes(parameter.type)
-      ? []
-      : [`${path}.type: must be one of ${PARAMETER_TYPES.join(', ')}`]),
+    ...typeProblems(parameter.type, `${path}.type`),
     ...textProblem(parameter.title, `${path}.title`),
     ...parameterDescriptionProblems(parameter.description, `${path}.description`),
     ...casesProblems(parameter, path),
@@ -174,29 +262,143 @@ function unusedParameterProblems(tool: Json, parameters: unknown[], path: string
   );
 }
 
+type EntryKind = 'request' | 'interfaceOnly' | 'handWritten';
+
+/** How an entry answers. Either of `request` and `reply` makes it a request tool, so that a missing one is reported. */
+function entryKind(tool: Json): EntryKind {
+  if (tool.request !== undefined || tool.reply !== undefined) return 'request';
+  return tool.handWritten === true ? 'handWritten' : 'interfaceOnly';
+}
+
+/** The function an interface-only tool answers from: the tool's name with its first character lowercased. */
+export function answerFunction(toolName: string): string {
+  return toolName.charAt(0).toLowerCase() + toolName.slice(1);
+}
+
+/** The Swift type of a tool: the one prebuild generates, or the one the developer writes for a hand-written entry. */
+export function intentName(toolName: string): string {
+  return `${toolName}Intent`;
+}
+
+/** The Swift type prebuild generates for an enum parameter: the tool's name, then the parameter's, capitalised. */
+export function enumName(toolName: string, parameterName: string): string {
+  return toolName + parameterName.charAt(0).toUpperCase() + parameterName.slice(1);
+}
+
+const USED_BY_THE_SWIFT = 'a name the generated Swift already uses';
+const LOOKED_UP_FOR_A_LITERAL = 'the name Swift looks up for the type of a literal';
+
+/** `javascript` and `handWritten` each put the answer somewhere other than `request` and `reply`. */
+function oneWayProblems(tool: Json, path: string): string[] {
+  const elsewhere = [
+    ...(tool.javascript === undefined ? [] : ['javascript']),
+    ...(tool.handWritten === true ? ['handWritten'] : []),
+  ];
+  const requestFields = ['request', 'reply'].filter((field) => tool[field] !== undefined);
+  return elsewhere.flatMap((field) =>
+    requestFields.map((requestField) => `${path}: has "${field}" and "${requestField}"; an entry answers one way`)
+  );
+}
+
+function toolNameProblems(tool: Json, path: string): string[] {
+  const { name } = tool;
+  if (typeof name === 'string' && name.endsWith('Intent')) return [`${path}: leave off "Intent"; it is added for you`];
+  const problems = identifierProblems(name, TYPE_NAME, path, 'Swift type name like GetOrderStatus');
+  if (typeof name !== 'string' || problems.length > 0) return problems;
+  const type = intentName(name);
+  if (USED_NAMES.has(type)) return [`${path}: its type would be "${type}", ${USED_BY_THE_SWIFT}; rename the tool`];
+  const answers = answerFunction(name);
+  return entryKind(tool) === 'interfaceOnly' && RESERVED.has(answers) && !FINE_AS_A_FUNCTION.has(answers)
+    ? [`${path}: its function would be "${answers}", a Swift keyword; rename the tool or mark it "handWritten"`]
+    : [];
+}
+
+/** The checks only a request tool has: its request, that the request uses every parameter, and its reply. */
+function requestToolProblems(tool: Json, parameters: unknown[], names: unknown[], path: string): string[] {
+  return [
+    ...requestProblems(tool.request, names.filter((name): name is string => typeof name === 'string'), `${path}.request`),
+    ...unusedParameterProblems(tool, parameters, path),
+    ...replyProblems(tool.reply, `${path}.reply`),
+  ];
+}
+
 function toolProblems(tool: unknown, path: string): string[] {
   if (!isObject(tool)) return [`${path}: must be an object`];
   const parameters = tool.parameters ?? [];
   if (!Array.isArray(parameters)) return [`${path}.parameters: must be an array`];
   const names = parameters.map((parameter) => (isObject(parameter) ? parameter.name : undefined));
-  const nameProblems =
-    typeof tool.name === 'string' && tool.name.endsWith('Intent')
-      ? [`${path}.name: leave off "Intent"; it is added for you`]
-      : identifierProblems(tool.name, TYPE_NAME, `${path}.name`, 'Swift type name like GetOrderStatus');
   return [
     ...unknownFields(tool, TOOL_FIELDS, path),
-    ...nameProblems,
+    ...oneWayProblems(tool, path),
+    ...toolNameProblems(tool, `${path}.name`),
     ...textProblem(tool.title, `${path}.title`),
     ...textProblem(tool.description, `${path}.description`),
     ...parameters.flatMap((parameter, index) => parameterProblems(parameter, `${path}.parameters[${index}]`)),
     ...duplicates(names, (index) => `${path}.parameters[${index}].name`),
-    ...requestProblems(tool.request, names.filter((name): name is string => typeof name === 'string'), `${path}.request`),
-    ...unusedParameterProblems(tool, parameters, path),
-    ...replyProblems(tool.reply, `${path}.reply`),
+    ...(entryKind(tool) === 'request' ? requestToolProblems(tool, parameters, names, path) : []),
     ...(tool.returns === undefined || (RETURNS as readonly unknown[]).includes(tool.returns)
       ? []
       : [`${path}.returns: must be "dialog" or "value"`]),
+    ...(tool.javascript === undefined ? [] : textProblem(tool.javascript, `${path}.javascript`)),
+    ...(tool.handWritten === undefined || typeof tool.handWritten === 'boolean'
+      ? []
+      : [`${path}.handWritten: must be true or false`]),
   ];
+}
+
+type EnumType = { type: string; tool: string; parameter: string; path: string };
+
+/**
+ * The enum prebuild generates for each enum parameter of `tool`. None for a hand-written entry, for which it
+ * generates nothing, and none under a tool or parameter name that has a problem already: the fix renames the enum.
+ */
+function enumTypes(tool: unknown, path: string): EnumType[] {
+  if (!isObject(tool) || entryKind(tool) === 'handWritten' || !Array.isArray(tool.parameters)) return [];
+  const { name } = tool;
+  if (typeof name !== 'string' || toolNameProblems(tool, path).length > 0) return [];
+  return tool.parameters.flatMap((parameter, index) =>
+    isObject(parameter) && parameter.type === 'enum' && isIdentifier(parameter.name, PROPERTY_NAME)
+      ? [
+          {
+            type: enumName(name, parameter.name),
+            tool: name,
+            parameter: parameter.name,
+            path: `${path}.parameters[${index}].name`,
+          },
+        ]
+      : []
+  );
+}
+
+/** What has the type of `current` already, in words; `undefined` when the type is free. */
+function enumTypeOwner(current: EnumType, earlier: EnumType[], intents: Map<string, string>): string | undefined {
+  if (USED_NAMES.has(current.type)) return USED_BY_THE_SWIFT;
+  if (LITERAL_TYPE_NAMES.has(current.type)) return LOOKED_UP_FOR_A_LITERAL;
+  const tool = intents.get(current.type);
+  if (tool !== undefined) return `the type of the tool "${tool}"`;
+  // Two of one type under one tool name are a parameter or a tool that is declared twice, which is reported as that.
+  const first = earlier.find((other) => other.type === current.type && other.tool !== current.tool);
+  return first && `the type of the parameter "${first.parameter}" of the tool "${first.tool}"`;
+}
+
+/**
+ * Every tool and every generated enum is a Swift type of the app. An enum with the type of a tool, of an earlier
+ * enum or of something the generated Swift uses is declared twice, or hides that name from the generated files; one
+ * named like the type of a literal becomes that type.
+ */
+function enumTypeProblems(tools: unknown[]): string[] {
+  const intents = new Map(
+    tools.flatMap((tool): [string, string][] =>
+      isObject(tool) && typeof tool.name === 'string' ? [[intentName(tool.name), tool.name]] : []
+    )
+  );
+  const enums = tools.flatMap((tool, index) => enumTypes(tool, `tools[${index}]`));
+  return enums.flatMap((current, index) => {
+    const owner = enumTypeOwner(current, enums.slice(0, index), intents);
+    return owner === undefined
+      ? []
+      : [`${current.path}: its type would be "${current.type}", ${owner}; rename the parameter`];
+  });
 }
 
 /** Every problem with a declaration, in a form a person can fix from; empty when it's valid. */
@@ -206,34 +408,67 @@ export function declarationProblems(input: unknown): string[] {
   if (input.appName !== undefined) problems.push(...textProblem(input.appName, 'appName'));
   const { tools } = input;
   if (!Array.isArray(tools) || tools.length === 0) return [...problems, 'tools: must be a non-empty array'];
+  const names = tools.map((tool) => (isObject(tool) ? tool.name : undefined));
   return [
     ...problems,
     ...tools.flatMap((tool, index) => toolProblems(tool, `tools[${index}]`)),
-    ...duplicates(
-      tools.map((tool) => (isObject(tool) ? tool.name : undefined)),
-      (index) => `tools[${index}].name`
-    ),
+    ...duplicates(names, (index) => `tools[${index}].name`),
+    ...caseTwins(names, (index) => `tools[${index}].name`),
+    ...enumTypeProblems(tools),
+  ];
+}
+
+function ignoredHandlersNote(count: number): string[] {
+  if (count === 0) return [];
+  const entries = count === 1 ? '1 entry names' : `${count} entries name`;
+  return [`${entries} a "javascript" handler, which the plugin ignores: Swift answers Siri, not JavaScript`];
+}
+
+function handWrittenNote(names: unknown[]): string[] {
+  const count = names.length;
+  if (count === 0) return [];
+  const entries = count === 1 ? '1 entry is hand-written and was' : `${count} entries are hand-written and were`;
+  return [`${entries} not generated: ${names.join(', ')}`];
+}
+
+/**
+ * What prebuild tells the developer about a declaration it accepted, in at most two lines: how many entries name a
+ * `javascript` handler, which is ignored, and which entries are hand-written, so nothing was generated for them.
+ */
+export function declarationNotes(input: unknown): string[] {
+  const tools = isObject(input) && Array.isArray(input.tools) ? input.tools.filter(isObject) : [];
+  return [
+    ...ignoredHandlersNote(tools.filter((tool) => isText(tool.javascript)).length),
+    ...handWrittenNote(tools.filter((tool) => tool.handWritten === true).map((tool) => tool.name)),
   ];
 }
 
 function withDefaults(tool: Json): ToolDeclaration {
-  const request = tool.request as Json;
+  const { request } = tool;
+  const requestAndReply = isObject(request)
+    ? {
+        request: {
+          method: request.method as HttpMethod,
+          url: request.url as string,
+          body: (request.body ?? []) as string[],
+        },
+        reply: tool.reply as string,
+      }
+    : {};
   return {
     name: tool.name as string,
     title: tool.title as string,
     description: tool.description as string,
     parameters: (tool.parameters ?? []) as ToolParameter[],
-    request: {
-      method: request.method as HttpMethod,
-      url: request.url as string,
-      body: (request.body ?? []) as string[],
-    },
-    reply: tool.reply as string,
+    ...requestAndReply,
     returns: (tool.returns ?? 'dialog') as ToolReturns,
   };
 }
 
-/** The declaration with defaults filled in, or an error listing every problem in `source`. */
+/**
+ * The tools to generate, with defaults filled in, or an error listing every problem in `source`. Hand-written
+ * entries are checked like the rest and then left out.
+ */
 export function parseSiriTools(input: unknown, source: string): SiriToolsDeclaration {
   const problems = declarationProblems(input);
   if (problems.length > 0) {
@@ -244,6 +479,6 @@ export function parseSiriTools(input: unknown, source: string): SiriToolsDeclara
   const { appName, tools } = input as Json;
   return {
     ...(typeof appName === 'string' && { appName }),
-    tools: (tools as Json[]).map(withDefaults),
+    tools: (tools as Json[]).filter((tool) => tool.handWritten !== true).map(withDefaults),
   };
 }

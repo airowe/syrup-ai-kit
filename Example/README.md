@@ -11,6 +11,25 @@ You need Xcode 27.3 or later and an iPhone on iOS 27.3 or later with Siri AI on,
 
 To regenerate the project after adding files: `ruby scripts/generate-project.rb`.
 
+## Check the tool on the Simulator
+
+These run the tool itself, without Siri, so they need no phone. They show that the tool answers, not that Siri picks it.
+
+```bash
+xcodebuild test -project Example/SyrupAIKitExample.xcodeproj -scheme SyrupAIKitExampleEvals \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.3'
+```
+
+The bad-host check is skipped there, because a test process on the Simulator can launch the app with one set of switches only. Run it in a call of its own:
+
+```bash
+TEST_RUNNER_TOOL_CHECK_SWITCHES=bad-host xcodebuild test -project Example/SyrupAIKitExample.xcodeproj \
+  -scheme SyrupAIKitExampleEvals -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.3' \
+  -only-testing:SyrupAIKitExampleEvals/CartToolChecks/WithABadHost
+```
+
+To see what a build tells Siri: `swift run syrup-ai-eval check <path to SyrupAIKitExample.app>`.
+
 ## Run the evaluations
 
 Keep the phone unlocked, on power and quiet: Siri speaks each reply.
@@ -26,7 +45,7 @@ swift run syrup-ai-eval summarize cart.xcresult --fail-on real
 
 `cartToolWithoutTheAppName()` asks "What's in my cart?" without naming the app. It's informational: the summary reports its pass rate and never fails on it.
 
-Run all three and summarize them together:
+Run everything, the tool checks included, and summarize it:
 
 ```bash
 xcodebuild test -project Example/SyrupAIKitExample.xcodeproj -scheme SyrupAIKitExampleEvals \

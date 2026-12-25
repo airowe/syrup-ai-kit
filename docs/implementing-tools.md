@@ -26,7 +26,8 @@ src/siri-tools/
   unread-notifications.test.ts                 what the sentence must be
   index.ts                                     registers every handler (once `defineSiriTool` ships)
 src/features/notifications/api.ts              your existing code: getUnreadCount()
-app-intents/GetUnreadNotificationsIntent.swift the Swift tool, until the `javascript` kind ships
+app-intents/SiriToolAnswers.swift              the Swift that answers, until the `javascript` kind ships
+app-intents/AddToListIntent.swift              a hand-written tool, for one that changes something
 ```
 
 - **The handler is thin.** It calls your existing function and words the result.
@@ -34,17 +35,42 @@ app-intents/GetUnreadNotificationsIntent.swift the Swift tool, until the `javasc
 - **Put `siri-tools/` in the source root,** never in `app/`, where Expo Router makes every file a route.
 - **Discovery writes each handler as a stub that throws, with a failing test,** then offers to do the work: extract the functions, implement each handler until its test passes, and write the Swift tool that answers Siri today. Each job changes your code, so it asks first, and you can take any of them or none.
 
-## Three ways to answer
+## Four ways to answer
 
 | Way | Status | Your answer runs in | Use when |
 |---|---|---|---|
-| **Swift tool** in `app-intents/` | **Works today.** The example's cart tool passes 5 of 5 on a device. | Swift | Now, for any tool. |
+| **Swift function** for a generated tool | **Experimental**, from 0.5.0. The generated Swift is type-checked; no phone run yet. | Swift | A tool that reads something and answers. |
+| **Swift tool** in `app-intents/` | **Works today.** The example's cart tool passes 5 of 5 on a device. | Swift | Now, for any tool. Always for one that changes something. |
 | **`request` + `reply`** in the declaration | **Experimental** ([#8](https://github.com/airowe/syrup-ai-kit/pull/8), shipped in 0.3.0). A generated tool passed 5 of 5 on a device. | Generated Swift that makes one HTTP call | A public API at one fixed `https` host that needs no credentials. |
 | **`javascript`** in the declaration | **Planned, not built.** | Your app's JavaScript | Once it ships: any tool, using your existing JS code. |
 
+### Swift function for a generated tool (experimental)
+
+Pass discovery's file to the plugin as it is:
+
+```json
+["expo-syrup-ai-kit", { "tools": "./siri-tools.json" }]
+```
+
+An entry with no `request`, `reply` or `handWritten` describes only the interface. Prebuild writes the whole tool, and the tool calls a function you write in `app-intents/`:
+
+```swift
+// app-intents/SiriToolAnswers.swift
+enum SiriToolAnswers {
+  static func getUnreadNotifications() async throws -> String {
+    try await NotificationsClient.describeUnread()
+  }
+}
+```
+
+- The function is the entry's `name` with its first letter in lower case. Its arguments are the declared parameters, in order. An enum arrives as a `String`. Each generated file shows the exact signature in a comment.
+- Leave a function out and the build stops with an error that names it.
+- The generated tool already keeps to Siri's time budget, says failures in words and honours the `bad-host` switch.
+- **Only for tools that read.** A tool that changes something, opens the app or takes an entity gets `"handWritten": true` in its entry. Prebuild skips it, and you write the Swift tool below.
+
 ### Swift tool (works today)
 
-Write the tool by hand with the same interface as its declaration entry:
+Write the tool by hand with the same interface as its declaration entry. If you pass the declaration to the plugin's `tools` option, mark the entry `"handWritten": true`, or the build fails with "invalid redeclaration":
 
 ```swift
 // app-intents/GetUnreadNotificationsIntent.swift
@@ -53,7 +79,7 @@ import SyrupAIKit
 
 private let tool = SiriTool(appName: "Bluesky")
 
-#if SIRI_AI_PREVIEW
+#if SIRI_AI_PREVIEW   // Expo only: the plugin sets it. A native app uses @available instead.
 @AppIntent(.tool)
 #endif
 struct GetUnreadNotificationsIntent: AppIntent {
@@ -120,7 +146,7 @@ That works because the answer runs in your app's JavaScript, which already knows
 1. Expo's `runBackgroundTask`. It's on Expo's `main` but in no released SDK, and is most likely coming in SDK 59.
 2. Measuring cold-start time on a device, through Siri. On the Simulator, launch takes ~1.7 s and the JS answer 0.2–0.3 s more; device timing hasn't been measured.
 
-Until it ships, the plugin rejects an entry with `javascript` as an unknown field. Write the tool in Swift with the same interface, and keep the declaration as its spec.
+Until it ships, the plugin ignores `javascript` and answers the entry from Swift, in one of the ways above. Plugins up to 0.4.2 stop on the field.
 
 ## What every tool must do, however it answers
 
@@ -132,6 +158,14 @@ Until it ships, the plugin rejects an entry with `javascript` as an unknown fiel
 - **Finish within the timeout.** Siri stops waiting after 10 seconds. Work that must finish, like saving to a cache, can carry on after Siri stops waiting.
 - **Keep the answer out of Spotlight.** If the app indexes the answer the tool gives, Siri answers from the index and never calls the tool. Index what identifies a record, not its live state.
 - **Record the outcome.** Show `siri-ai-tool-outcome` in debug builds (see the plugin README), so evaluations can see what each call did.
+
+## Check it before the phone
+
+1. **Prebuild** stops on a bad declaration or option and lists every problem.
+2. **The built app:** `syrup-ai-eval check <path to MyApp.app> --tools siri-tools.json` exits 1 when a declared tool is missing or compiled out, and shows what Siri will read about each one.
+3. **The tool on an iOS 27.3 Simulator:** `harness.runTool("GetUnreadNotificationsIntent")` in a UI test runs it without Siri. It really performs the tool, so never check one that changes something unless the app uses test data.
+
+See [Check before you need a phone](../README.md#check-before-you-need-a-phone).
 
 ## Prove it on a phone
 

@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "GetCartIntent": {
+      "identifier": "GetCartIntent",
+      "title": {
+        "key": "Get Cart"
+      },
+      "descriptionMetadata": {
+        "descriptionText": {
+          "key": "Tells the person what is in their shopping cart and what it costs."
+        }
+      },
+      "systemProtocols": [],
+      "outputFlags": 4,
+      "outputType": {
+        "primitive": {
+          "wrapper": {
+            "typeIdentifier": 0
+          }
+        }
+      },
+      "parameters": []
+    }
+  }
+}

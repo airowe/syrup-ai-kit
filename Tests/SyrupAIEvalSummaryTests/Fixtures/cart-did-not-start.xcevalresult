@@ -1,0 +1,88 @@
+{
+  "evaluationID" : "Cart contents when the app never became ready, repeated",
+  "results" : [
+    {
+      "Expected" : "{\n  \"Turn 1\" : {\n    \"2 · Intent Call\" : {\n      \"· GetCartIntent\" : \"Yes\"\n    },\n    \"3 · Response Check\" : {\n      \"· Reply\" : \"Contains pattern '(?i)motorcycle'\"\n    }\n  }\n}",
+      "Intents" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "Response" : null,
+      "Siri Response" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "SubjectInferenceError" : "The operation couldn’t be completed. (SyrupAIEvalKit.HarnessError error 0.)"
+    },
+    {
+      "Expected" : "{\n  \"Turn 1\" : {\n    \"2 · Intent Call\" : {\n      \"· GetCartIntent\" : \"Yes\"\n    },\n    \"3 · Response Check\" : {\n      \"· Reply\" : \"Contains pattern '(?i)motorcycle'\"\n    }\n  }\n}",
+      "Intents" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "Response" : null,
+      "Siri Response" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "SubjectInferenceError" : "The operation couldn’t be completed. (SyrupAIEvalKit.HarnessError error 0.)"
+    },
+    {
+      "Expected" : "{\n  \"Turn 1\" : {\n    \"2 · Intent Call\" : {\n      \"· GetCartIntent\" : \"Yes\"\n    },\n    \"3 · Response Check\" : {\n      \"· Reply\" : \"Contains pattern '(?i)motorcycle'\"\n    }\n  }\n}",
+      "Intents" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "Response" : null,
+      "Siri Response" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "SubjectInferenceError" : "The operation couldn’t be completed. (SyrupAIEvalKit.HarnessError error 0.)"
+    },
+    {
+      "Expected" : "{\n  \"Turn 1\" : {\n    \"2 · Intent Call\" : {\n      \"· GetCartIntent\" : \"Yes\"\n    },\n    \"3 · Response Check\" : {\n      \"· Reply\" : \"Contains pattern '(?i)motorcycle'\"\n    }\n  }\n}",
+      "Intents" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "Response" : null,
+      "Siri Response" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "SubjectInferenceError" : "The operation couldn’t be completed. (SyrupAIEvalKit.HarnessError error 0.)"
+    },
+    {
+      "Expected" : "{\n  \"Turn 1\" : {\n    \"2 · Intent Call\" : {\n      \"· GetCartIntent\" : \"Yes\"\n    },\n    \"3 · Response Check\" : {\n      \"· Reply\" : \"Contains pattern '(?i)motorcycle'\"\n    }\n  }\n}",
+      "Intents" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "Response" : null,
+      "Siri Response" : {
+        "kind" : "ignore",
+        "rationale" : "No inference was produced for this sample, so the metric was not evaluated.",
+        "value" : null
+      },
+      "SubjectInferenceError" : "The operation couldn’t be completed. (SyrupAIEvalKit.HarnessError error 0.)"
+    }
+  ],
+  "runErrors" : {
+    "anyInferenceProduced" : false,
+    "evaluatorFailureCount" : 0,
+    "failingEvaluatorTypes" : [],
+    "inferenceFailureCount" : 5,
+    "metricsNotFound" : [],
+    "priorResultsNotFound" : []
+  }
+}

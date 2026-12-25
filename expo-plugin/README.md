@@ -56,17 +56,19 @@ SIRI_AI_PREVIEW=1 CP_CACHE_DIR="$PWD/.cp-cache" LANG=en_US.UTF-8 npx expo prebui
 ## Options
 
 ```json
-["expo-syrup-ai-kit", { "version": "0.4.2", "preview": true }]
+["expo-syrup-ai-kit", { "version": "0.5.0", "preview": true }]
 ```
 
 | Option | Default | What it does |
 |---|---|---|
 | `version` | The SyrupAIKit release this plugin was tested with | Uses SyrupAIKit up to the next minor version. |
 | `branch` | None | Follows a SyrupAIKit branch instead. Use it only to try unreleased changes. Can't be combined with `version`. |
-| `preview` | `true` when `SIRI_AI_PREVIEW=1` is set | Turns on the Siri AI Developer Preview code. |
-| `tools` | None | Path to a Siri tools declaration, such as `./siri-tools.json`. Generates a Swift tool for each entry. Experimental. |
+| `preview` | `true` when `SIRI_AI_PREVIEW` is `1`, `true` or `yes` | Turns on the Siri AI Developer Preview code. `false` keeps it off whatever the variable says. |
+| `tools` | None | Path to a Siri tools declaration, such as `./siri-tools.json`. Generates a Swift tool for each entry not marked `handWritten`. Experimental. |
 | `evals` | None | `{ "sourceDir": "siri-evals", "targetName": "MyAppEvals" }`. Adds a UI test target for Siri Evaluations. `targetName` defaults to `<AppName>Evals`. |
 | `skills` | None | `{ "sourceDir": "siri-skills" }`. A folder of Apple App Skills, one folder per skill holding a `SKILL.md`. Checked against Apple's rules and compiled into the app. |
+
+Prebuild stops on an option it doesn't know, a value of the wrong kind or a second `expo-syrup-ai-kit` entry with options, and lists every problem. With the preview off, it warns when tools, evaluations or skills are set, because the tools are compiled out.
 
 ## Shipping to the App Store
 
@@ -188,6 +190,7 @@ private let tool = SiriTool(appName: "Sample App")
 #endif
 struct GetQuoteIntent: AppIntent {
   static let title: LocalizedStringResource = "Get Quote of the Day"
+  static let description = IntentDescription("Reads out a quote and says who it is from.")
 
   func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
     let answer = await tool.answer {
@@ -245,9 +248,28 @@ At prebuild the plugin writes one Swift tool per entry, plus a shared `SiriTools
 
 ## Implementing the tools discovery proposes
 
-The `siri-ai-discover` skill writes each tool's interface to `siri-tools.json`, and leaves how the tool gets its answer to your code. [docs/implementing-tools.md](../docs/implementing-tools.md) covers:
+The `siri-ai-discover` skill writes each tool's interface to `siri-tools.json`, and leaves how the tool gets its answer to your code. From 0.5.0, pass that file to `tools` as it is:
 
-- the three ways to answer: a Swift tool (works today), `request` + `reply` (experimental), or `javascript` (planned);
+| The entry has | Prebuild writes | You write |
+|---|---|---|
+| neither `request` nor `reply` | the tool | one Swift function in `app-intents/`, such as `SiriToolAnswers.getCart()` |
+| `"handWritten": true` | nothing | the whole Swift tool; use it for every tool that changes something |
+| `request` and `reply` | the tool and its request code | nothing |
+
+```swift
+// app-intents/SiriToolAnswers.swift
+enum SiriToolAnswers {
+  static func getCart() async throws -> String { try await CartClient.describeCart() }
+}
+```
+
+Each generated file shows the signature to write in a comment. `javascript` in an entry is ignored until JavaScript can answer Siri.
+
+To check that a built app holds every declared tool, before you have a phone: `syrup-ai-eval check <path to MyApp.app> --tools siri-tools.json` ([how](https://github.com/airowe/syrup-ai-kit#check-before-you-need-a-phone)).
+
+ [docs/implementing-tools.md](../docs/implementing-tools.md) covers:
+
+- the four ways to answer: a Swift function for a generated tool (experimental), a Swift tool (works today), `request` + `reply` (experimental), or `javascript` (planned);
 - what every tool must do, whichever way it answers;
 - how to prove each tool on a phone.
 
@@ -301,6 +323,14 @@ This package includes two agent skills:
 - `skills/siri-ai-discover/SKILL.md` finds which Siri AI tools an app should have and writes their interfaces (name, description, parameters) to `siri-tools.json`, with an evaluation prompt for each. How each tool gets its answer is left to the app's own code.
 
 Install them with the other Syrup AI Kit skills, including `siri-ai`, the one to start from. In Claude Code: `/plugin marketplace add airowe/syrup-ai-kit`, then `/plugin install syrup-ai-kit@syrup-ai-kit`. In other agents: `npx skills add airowe/syrup-ai-kit`.
+
+## Upgrading from 0.4
+
+- **The plugin now installs SyrupAIKit 0.5.x by default.** It used to be 0.4.x. If your options set `"version"`, change it to `"0.5.0"` to get the tool's name and time in outcome lines.
+- **Mark hand-written tools.** If a declaration passed to `tools` lists a tool you wrote yourself, add `"handWritten": true` to its entry, or the build fails with "invalid redeclaration".
+- **Prebuild stops on options it used to ignore:** unknown names, wrong kinds of value, and a second `expo-syrup-ai-kit` entry with options.
+- **`SIRI_AI_PREVIEW=true` and `yes` now turn the preview on.** Check your build profiles: such a build runs only on iOS 27.3 or later. `0`, `false` and `no` leave it off, and any other value stops an iOS prebuild.
+- **Some tool names stop prebuild:** two names that differ only by case, a tool named `App`, and names that clash with a type or an enum case the generated Swift uses. The message says which.
 
 ## Requirements
 

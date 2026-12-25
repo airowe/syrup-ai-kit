@@ -15,7 +15,7 @@ Check these and put them at the top of the report. None of them stops discovery;
 | Answers aren't in Spotlight | `CSSearchableItem`, `IndexedEntity`, `@Property(indexingKey:)` | Run the siri-ai-tool skill's Spotlight check now, and report it. |
 | Existing App Intents | `AppIntent`, `AppShortcutsProvider`, `openAppWhenRun` | List them. A plain `AppIntent` is the older Shortcuts path, not a Siri AI tool. Leave them alone; their `perform()` code is a candidate source in step 1. |
 
-Also report the app's deployment target. The tools need the iOS 27.3 SDK; whether to raise the deployment target is the owner's call, so don't change it.
+Also report the app's deployment target. The tools need the iOS 27.3 SDK, but not a 27.3 deployment target: an app that targets iOS 17 or later puts `@available` on each tool, as the siri-ai-tool skill shows. Don't change the target.
 
 ## Step 1: where Swift apps keep their reads and writes
 
@@ -146,11 +146,13 @@ For each tool, `SiriTools/<Name>Intent.swift`, following the siri-ai-tool skill:
 let answer = await tool.answer { try UnreadNotificationsAnswer.sentence(for: try await client.unreadNotifications()) }
 ```
 
-An action confirms first, as the siri-ai-tool skill shows. Offer to add `ToolOutcomeView()` under `#if DEBUG` to a view that's always on screen; that edits an existing view, so ask. Build the app target to check it compiles.
+An action confirms first, as the siri-ai-tool skill shows. Offer to add `ToolOutcomeView()` under `#if DEBUG` to a view that's always on screen; that edits an existing view, so ask. Build the app target to check it compiles, then run `syrup-ai-eval check <App.app> --expect <Name>Intent,…` on it to check Siri will see every tool.
 
 ### E. Write the evaluations
 
-One per prompt in the report, following the siri-ai-eval skill. Running them needs the owner's phone, so stop and ask for it.
+First, for each tool that only reads, a tool check on the Simulator, from the siri-ai-eval skill's "Before you have a phone". It needs no phone, so run it now.
+
+Then one evaluation per prompt in the report, following the same skill. Running those needs the owner's phone, so stop and ask for it.
 
 ## Common mistakes
 

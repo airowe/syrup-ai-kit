@@ -1,8 +1,9 @@
 import Foundation
 import Testing
 @testable import SyrupAIKit
+import TestSupport
 
-private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: UUID().uuidString)! }
+private func freshDefaults() -> UserDefaults { MemoryDefaults() }
 
 struct ToolOutcomeLogTests {
     let defaults = freshDefaults()
