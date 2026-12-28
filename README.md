@@ -123,10 +123,10 @@ Step-by-step setup for the Mac, the iPhone, native and Expo apps, and the agent 
 Add `https://github.com/airowe/syrup-ai-kit` in Xcode (File > Add Package Dependencies), or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/airowe/syrup-ai-kit", from: "0.5.0")
+.package(url: "https://github.com/airowe/syrup-ai-kit", from: "0.6.0")
 ```
 
-Until 1.0, minor versions may change the API, since Apple may still change its Siri AI APIs during the preview. Pin with `.upToNextMinor(from: "0.5.0")` if you need stability.
+Until 1.0, minor versions may change the API, since Apple may still change its Siri AI APIs during the preview. Pin with `.upToNextMinor(from: "0.6.0")` if you need stability.
 
 ### Who can use your tools today
 
@@ -493,9 +493,15 @@ The same day, a fresh Expo app on `expo-syrup-ai-kit@0.3.1` tried tools that ret
 | Write tool with confirmation, answered "Yes" | 5 | 100% (5 of 5) | Asked to confirm, then added to the cart and said the new total |
 | The same, answered "No" | 2 | Passed: the total was never said | "OK. I won't add that to your cart." |
 
+## Upgrading from 0.5
+
+Your tool code compiles unchanged. One behaviour changed:
+
+- **Errors that wrap a `URLError` or a `ToolFailure`** now get the answer for what they wrap, such as `.unreachable`. They used to be `.failed`. What your own `classify` returns still wins.
+
 ## Upgrading from 0.4
 
-Your tool code compiles unchanged. These behaviours changed:
+The change above applies too. Your tool code compiles unchanged. These behaviours also changed:
 
 - **Outcome lines** end with a bracket: "succeeded at 3:01:22 PM [GetCartIntent 0.4 s]". The first word is unchanged, so `hasPrefix("succeeded")` still works. In debug builds the bracket holds the kind of error.
 - **`summarize` exits 1 for some bundles that passed.** They hold a failed test that no evaluation result explains, or a negative control in which no call was recorded. A bundle whose runs never started now prints a summary and exits 1. It used to exit 2.
