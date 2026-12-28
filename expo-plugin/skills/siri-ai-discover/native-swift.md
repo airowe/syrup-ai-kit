@@ -24,9 +24,11 @@ Sweep the screens (SwiftUI views and their actions, UIKit view controllers, the 
 | Kind | Reads | Writes | Search for |
 |---|---|---|---|
 | Hand-written clients on `URLSession` | GET requests, endpoint enums' read cases | POST, PUT, PATCH, DELETE | `URLSession`, `URLRequest`, `httpMethod`, `enum .*Endpoint`, `func get(` |
-| Alamofire or Moya | `.get` requests, `TargetType` read cases | other methods | `AF.request`, `Session(`, `TargetType` |
+| Alamofire, Moya or AFNetworking | `.get` requests, `TargetType` read cases | other methods | `AF.request`, `Session(`, `TargetType`, `AFHTTPSessionManager` |
 | Apollo iOS or another GraphQL client | `query` operations | `mutation` operations | `.graphql` files, `ApolloClient`, `fetch(query:` |
 | Swift OpenAPI Generator | GET operations | other operations | `openapi.yaml`, the generated `Client` |
+| Supabase, Firebase or Amplify | `.select()`, `getDocument`, `getDocuments`, `addSnapshotListener`, `Amplify.API.query` | `.insert(`, `.update(`, `setData`, `updateData`, `httpsCallable`, `Amplify.API.mutate` | `SupabaseClient`, `Firestore.firestore()`, `Amplify` |
+| gRPC or Connect | unary calls that read | unary calls that write | `.proto` files, `GRPCClient`, `ProtocolClient` |
 | SwiftData | `FetchDescriptor`, `@Query` | `insert`, `delete`, setting a model's properties | `@Model`, `ModelContainer` |
 | Core Data | `NSFetchRequest`, `@FetchRequest` | changes saved with `save()` | `.xcdatamodeld`, `NSPersistentContainer` |
 | GRDB, SQLite or Realm | queries | writes | `DatabaseQueue`, `DatabasePool`, `Realm(` |

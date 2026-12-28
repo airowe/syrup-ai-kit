@@ -13,8 +13,12 @@ Find the libraries from `package.json`, then confirm with imports. An app often 
 | SWR | `useSWR` keys and fetchers | `useSWRMutation` | `useSWR(`, `useSWRMutation(` |
 | Apollo / urql / Relay | `query` operations | `mutation` operations | `gql\``, `graphql(`, `.graphql` files, generated `use…Query` hooks |
 | tRPC | `.query(` procedures | `.mutation(` procedures | `createTRPCReact`, `createTRPCProxyClient`, the router type |
-| Generated OpenAPI clients (orval, openapi-typescript, Kubb) | GET operations | POST, PUT, PATCH, DELETE operations | the generated folder, `openapi.yaml` or `openapi.json` |
-| Hand-written API modules (axios, ky, fetch, apisauce) | functions that GET | functions that POST, PUT, PATCH, DELETE | `api/`, `services/`, `client.ts`, `axios.create(` |
+| Generated OpenAPI clients (orval, openapi-fetch, Hey API, Kubb) and Connect | GET operations | POST, PUT, PATCH, DELETE operations | the generated folder, `openapi.yaml` or `openapi.json` |
+| Supabase | `.from(...).select()`, `.rpc(...)` that reads | `.insert(`, `.update(`, `.upsert(`, `.delete(`, `functions.invoke(` | `createClient(`, `supabase.from(` |
+| Firebase (`firebase`, `@react-native-firebase/*`) | `getDoc`, `getDocs`, `onSnapshot`, `.get()` | `addDoc`, `setDoc`, `updateDoc`, `httpsCallable` | `collection(`, `firestore()` |
+| Convex | `query` functions in `convex/` | `mutation` and `action` functions | `useQuery(api.`, `useMutation(api.` |
+| A service's own SDK (Medusa, Shopify, Stripe, Amplify) | its `list`, `retrieve` and `get` calls | its `create`, `update`, `delete` and `add` calls | the SDK's client: `new Medusa(`, `generateClient(` |
+| Hand-written API modules (axios, ky, ofetch, fetch, apisauce, graphql-request) | functions that GET | functions that POST, PUT, PATCH, DELETE | `api/`, `services/`, `client.ts`, `axios.create(` |
 | Zustand / Redux / Jotai / MobX | selectors over **persisted** state | actions and thunks | `create(`, `createSlice(`, `persist(` |
 
 List every definition, whether or not a screen uses it. A definition no screen reaches is still a candidate: it may run in the background, sit deep inside a screen, or be new.
@@ -29,6 +33,8 @@ List every definition, whether or not a screen uses it. A definition no screen r
 | Apollo / urql | The app's client is exported and the operation is a named document: `client.query({ query: Doc })`. | The client is only created inside a provider. |
 | tRPC | A vanilla client (`createTRPCProxyClient` / `createTRPCClient`) exists, or can be made from the exported router type and the app's link setup. | Only `createTRPCReact` hooks exist. Name the vanilla client to add. |
 | Generated OpenAPI clients | Almost always: generated functions are plain. Check for generated hooks with no plain function underneath. | Only hooks were generated. |
+| Supabase, Firebase, a service's own SDK | The client is exported from a module, and an exported function makes the call. | The call is written inside a component, hook or provider. Extract it as a function that uses the same client. |
+| Convex | `ConvexReactClient` is exported: `convex.query(api.orders.latest)`. | The client is only created inside a provider. |
 | Hand-written API modules | Exported functions. | Logic inside a component or hook. |
 | Zustand / Redux | The store is exported: `useStore.getState()`, `store.getState()`, `store.dispatch(action)`. | The store is created inside a provider. |
 
