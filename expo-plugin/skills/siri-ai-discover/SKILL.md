@@ -15,7 +15,7 @@ How a tool gets its answer is the app owners' decision. Their own code already k
 ## The steps
 
 1. **Find candidates** in the code.
-2. **Draft a shortlist**, check each candidate can run without a screen, and spot requests that need several tools (App Skills).
+2. **Draft a shortlist**, check each candidate can run without a screen, compare it with what people ask of that kind of app (its flavor), and spot requests that need several tools (App Skills). Don't open anything in `flavors/` until the draft is written down: read before, it turns every app's list into the same one.
 3. **Review it with the owner.** Stop and ask; don't write files yet.
 4. **Write the outputs** for the tools the owner kept.
 5. **Offer to implement them:** the extractions, the handlers, and a Swift tool that answers Siri today.
@@ -77,6 +77,28 @@ Siri can launch the app in the background, where no component renders. The tool'
 
 A candidate whose data is only in memory was already rejected above. `data-layers.md` lists, for each library, what makes a definition callable and what needs extraction.
 
+### Check it against the app's flavor
+
+Do this after your own draft, never before it: the draft comes from the app's code, and a flavor only shows what the draft missed. Write the draft's tool names down first; the report lists them.
+
+A flavor is the list of requests people have of one kind of app. Pick the one that fits what the app is for, and read only that file:
+
+| The app is for | Read |
+|---|---|
+| Buying things: a store, marketplace, groceries, food ordering | `flavors/shopping.md` |
+| Posting and following people, or messaging | `flavors/social.md` |
+| Anything else | No flavor. Say so in the report, and go on. |
+
+For each request in the file, find the app's own function for it, and give it one line:
+
+- **On the shortlist:** the draft has it, or you add it now. Say which tool it replaced, if any.
+- **Left out:** the app can do it, but there is no place for it or it breaks a rule above. Say why, so the owner can swap it in.
+- **Not in the app:** no function does it. It is never a tool; it goes in the gaps.
+
+A flavor's names, descriptions and parameters are starting wording. Change them to the app's own words ("basket", "toot"). The limit is still three to five tools.
+
+**The draft's two best tools that no flavor lists keep their places.** They are what only this app does: the next meetup, in a running club, or which size fits, in a shop that measures you. Every other place goes to whichever tool people would ask for most often, from the draft or the flavor. A tool that only some of the app's customers or setups can use counts as asked less often. In the report, mark the tools that aren't from the flavor.
+
 ### Requests that need several tools: App Skills
 
 An Apple App Skill is a short Markdown guide, one `SKILL.md`, that tells Siri how to combine the app's tools for one kind of request: "add oat milk and eggs and check out" is a search, then add to cart for each item, then place the order. Siri reads it as guidance; it doesn't guarantee the order of the steps.
@@ -94,7 +116,7 @@ Draft at most two or three. A skill for every pair of tools is noise Siri has to
 
 ## 3. Review it with the owner
 
-Show the owner the shortlist as one table: tool name, what a person says, what Siri answers, the function it calls, and its status. Then ask, and wait for the answers:
+Show the owner the shortlist as one table: tool name, what a person says, what Siri answers, the function it calls, and its status. If a flavor fits, show its requests under it, one line each: on the shortlist, left out, or not in the app. Then ask, and wait for the answers:
 
 1. **Which of these should Siri have?** They may drop, reorder or rename.
 2. **For each action: is a spoken confirmation enough** before it runs, with the app closed? Drop any action they say no to.
@@ -233,7 +255,7 @@ These parts, in this order:
    - Calls: the function and its `file:line`.
    - Status: callable, or needs extraction with the hook's `file:line` and the function to extract.
    - Found from: `screen`, `data layer` or `both`.
-3. **Rejected.** Every candidate dropped, with its reason, including the owner's drops. Data-layer candidates can be grouped ("12 paged feed queries: too long to speak"), as long as each group names its definitions.
+3. **Rejected.** Every candidate dropped, with its reason, including the owner's drops. Data-layer candidates can be grouped ("12 paged feed queries: too long to speak"), as long as each group names its definitions. Then the draft's tool names from before the flavor check, and the flavor's requests, one line each, or "no flavor fits".
 4. **App Skills.** One row per skill: its folder, the request it covers, and the tools it calls in order. Then the gaps: requests that would need a skill the tools can't support yet, with the tool change each needs. Say that `app.json` needs the `skills` option, or write "none" when no skill was kept.
 5. **Evaluations.** For each tool: a prompt that names the app, and what the reply must contain to prove the app answered (a value only the person's own data has, never generic text). For each App Skill, a prompt for the whole request, and what the reply must contain from the last step (the order total, not just "done"). The siri-ai-eval skill runs these.
 
@@ -268,7 +290,10 @@ These hold at the end of step 4, before you offer step 5.
 | Writing the handler's logic into the stub | The stub throws; the test says what the answer must be |
 | Only reading screens, so calls no screen reaches are never seen | Sweep the data layer too, and merge the lists |
 | Keeping every query and mutation the sweep finds | They go through the same shortlist rules; most are feeds, ids or plumbing |
-| Proposing features the app doesn't have | Every tool needs a function with a `file:line` |
+| Proposing features the app doesn't have, because a flavor lists them | Every tool needs a function with a `file:line`; the rest are gaps |
+| Reading the flavor before drafting, so every shop gets the same tools | Draft from the code first, then check it against the flavor |
+| Dropping what only this app does, to fit in a flavor's request | The two best such tools keep their places |
+| Filling the list with niche tools, so a shop has no cart | After those two, the most asked-for tool wins the place |
 | A tool that reads out a feed or a long list | The count and at most three names |
 | An App Skill that calls a tool the app doesn't have | Every step is a shortlisted tool; list the rest as gaps for the owner |
 | An App Skill for a request one tool answers | Only requests that need several tools in a row |

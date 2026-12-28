@@ -169,6 +169,34 @@ In v3 every tool pointed at code that already runs without a screen: the shared 
 
 Not proven: nothing was compiled or run, so the answer tests are unrun, and no tool has been called by Siri.
 
+## v9: flavors, a checklist per kind of app
+
+A flavor lists what people ask of one kind of app. The first two are Shopping and Social. The question was whether they fill gaps without making every app's list the same.
+
+**Method.** Four apps, each read by one Sonnet agent per version, steps 1 to 3 only, with the same prompt: `bloomsynth/medusa-mobile-react-native` (store), `fleetbase/storefront-app` (local delivery and food trucks), Ice Cubes (social) and NetNewsWire (no flavor fits). The expected picks were written before any agent ran, with one rule: the number of tools that no flavor lists must not drop. Fleetbase, where the versions differed, was run three times each.
+
+**Fleetbase, how many of three runs shortlisted each tool:**
+
+| Tool | No flavors | First version | Final rule |
+|---|---|---|---|
+| Order status (expected) | 3 | 3 | 3 |
+| What's in my cart (expected) | 1 | 3 | 2 |
+| Food trucks near me (expected) | 0 | 1 | 2 |
+| Add to my cart | 3 | 3 | 3 |
+| Message my driver (not in the flavor) | 3 | 1 | 3 |
+| Store hours (not in the flavor) | 2 | 0 | 0 |
+| Tools no flavor lists, per run | 2, 2, 1 | 1, 0, 1 | 2, 2, 2 |
+
+- **The first version failed the rule.** It let a flavor's request replace any tool that people would ask for less often, and agents dropped the driver message for a product search.
+- **The second version protected every tool no flavor lists.** Its three runs looked right, but all three agents had read the flavor before drafting. Once agents were told to draft first, a single run kept three such tools, one of them for appointments, and had nothing for the cart.
+- **The final rule:** the draft's two best tools that no flavor lists keep their places. The rest go to whatever people would ask for most often. All three agents drafted before opening the flavor.
+- **Still uneven:** one final run gave a protected place to appointments, which only some stores have, instead of food trucks.
+- **Medusa:** the same four tools with and without the first version. The flavor added two named gaps, reordering and offers. A run just before the final rule kept those four and added promo codes.
+- **NetNewsWire:** the agent said no flavor fits, and used none.
+- **Ice Cubes:** notifications, posting and messages were there with no flavors, the first version and the second. It was not rerun with the final rule.
+
+**What this doesn't show.** Three runs is a small sample. Some of the Social flavor's warnings were written after reading the first Ice Cubes report, so its better unread count there proves nothing. The rule was changed twice after seeing Fleetbase's results, and the final one was tested only on that app. No flavor's wording has been run against Siri.
+
 ## What's not proven
 
 - No tool from these apps ran on a device. Discovery is a proposal until an evaluation passes.

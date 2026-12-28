@@ -133,13 +133,16 @@ public struct SiriTool: Sendable {
     }
 
     static func classify(_ error: any Error, using custom: (any Error) -> ToolFailure?) -> ToolFailure {
-        if let mapped = custom(error) { return mapped }
+        custom(error) ?? known(error) ?? WrappedErrors.failure(in: error, classify: known) ?? .failed
+    }
+
+    private static func known(_ error: any Error) -> ToolFailure? {
         if let failure = error as? ToolFailure { return failure }
         if error is CancellationError { return .timedOut }
         if let urlError = error as? URLError {
             return [.timedOut, .cancelled].contains(urlError.code) ? .timedOut : .unreachable
         }
-        return .failed
+        return nil
     }
 
     /// Waits for `task` without tying its lifetime to the caller: cancellation or the deadline end the wait only.

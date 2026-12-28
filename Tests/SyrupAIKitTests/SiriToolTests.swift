@@ -6,6 +6,23 @@ import TestSupport
 private enum StubError: Error { case any }
 private struct WrappedError: Error { let underlying: any Error }
 
+/// The shapes networking libraries wrap an error in: Alamofire's `sessionTaskFailed(error:)`, Moya's
+/// `underlying(_, response)`, Apollo's `networkError(data:response:underlying:)` and an optional cause.
+private enum LibraryError: Error {
+    case sessionTaskFailed(error: any Error)
+    case underlying(any Error, Int?)
+    case networkError(data: Data, response: Int?, underlying: any Error)
+    case sessionInvalidated(error: (any Error)?)
+    case statusCode(Int)
+}
+
+private struct DeclaresItsCause: CustomNSError {
+    let hidden: @Sendable () -> any Error
+    var errorUserInfo: [String: Any] { [NSUnderlyingErrorKey: hidden()] }
+}
+
+private final class CyclicError: Error, @unchecked Sendable { var cause: (any Error)? }
+
 private actor Flag {
     var isSet = false
     func set() { isSet = true }
@@ -63,6 +80,43 @@ struct SiriToolTests {
             try await tool().run { () async throws -> Int in throw thrown }
         }
         #expect(log.last.hasPrefix("\(word) at "))
+    }
+
+    @Test(arguments: [
+        (LibraryError.sessionTaskFailed(error: URLError(.cannotFindHost)) as any Error, ToolFailure.unreachable),
+        (LibraryError.sessionTaskFailed(error: URLError(.timedOut)), .timedOut),
+        (LibraryError.underlying(LibraryError.sessionTaskFailed(error: URLError(.notConnectedToInternet)), nil), .unreachable),
+        (LibraryError.networkError(data: Data(), response: nil, underlying: URLError(.cannotFindHost)), .unreachable),
+        (LibraryError.sessionInvalidated(error: URLError(.networkConnectionLost)), .unreachable),
+        (WrappedError(underlying: CancellationError()), .timedOut),
+        (WrappedError(underlying: ToolFailure.unreachable), .unreachable),
+        (DeclaresItsCause { URLError(.cannotFindHost) }, .unreachable),
+        (LibraryError.sessionInvalidated(error: nil), .failed),
+        (LibraryError.statusCode(503), .failed),
+        (WrappedError(underlying: StubError.any), .failed),
+    ])
+    func classifiesTheErrorALibraryWrapped(thrown: any Error, expected: ToolFailure) async {
+        await #expect(throws: expected) {
+            try await tool().run { () async throws -> Int in throw thrown }
+        }
+    }
+
+    @Test func anErrorThatWrapsItselfIsFailed() async {
+        let error = CyclicError()
+        error.cause = error
+        defer { error.cause = nil }
+        await #expect(throws: ToolFailure.failed) {
+            try await tool().run { () async throws -> Int in throw error }
+        }
+    }
+
+    @Test func classifySeesTheLibrarysErrorFirst() async {
+        let t = tool { $0 is LibraryError ? .failed : nil }
+        await #expect(throws: ToolFailure.failed) {
+            try await t.run { () async throws -> Int in
+                throw LibraryError.sessionTaskFailed(error: URLError(.cannotFindHost))
+            }
+        }
     }
 
     @Test func classifyWinsOverDefaults() async {

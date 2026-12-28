@@ -33,6 +33,17 @@ It shows you a shortlist and waits for your answers before it writes anything. F
 
 Then it offers to write the tools, one job at a time.
 
+### Flavors
+
+A flavor is the list of things people ask of one kind of app. Discovery drafts your shortlist from your code first, then checks the draft against the flavor that fits and tells you what your app covers, what was left out, and what it can't do yet.
+
+| Flavor | What people ask |
+|---|---|
+| [Shopping](expo-plugin/skills/siri-ai-discover/flavors/shopping.md) | Where's my order, what's in my cart, do you have this, add this, reorder, any deals |
+| [Social](expo-plugin/skills/siri-ai-discover/flavors/social.md) | Unread notifications and messages, post this, someone's latest post, find people, follower count |
+
+A flavor is a checklist, not a tool pack: every tool still points at your own code, and the two best tools that only your app has keep their places. If no flavor fits your app, discovery says so and carries on. The names and descriptions in a flavor are starting wording; they haven't been run against Siri on a phone.
+
 **It picks what people want, not what's easy to call.** On Bluesky's open-source app, an agent without the skill proposed profile counts, a post lookup and trending topics, and one of its tools read a field the API doesn't return. With the skill, it put unread notifications and posting first, each pointing at the code that already does it. The method and results are in [docs/spikes/discovery.md](docs/spikes/discovery.md).
 
 Discovery is a proposal: a tool counts once a Siri Evaluation passes on a phone.
@@ -166,9 +177,10 @@ The `@available` line lets the tool compile in an app that targets iOS 17 or lat
 2. A `ToolFailure` you throw yourself.
 3. `CancellationError`, `URLError.timedOut` or `URLError.cancelled`: `.timedOut`.
 4. Any other `URLError`: `.unreachable`.
-5. Anything else: `.failed`.
+5. An error that wraps one of those: the same as what it wraps. This covers Alamofire, Moya, Apollo iOS and Swift OpenAPI Generator, which put `URLError` inside an error of their own.
+6. Anything else, such as a server's error status: `.failed`.
 
-If your networking library wraps `URLError` in its own error type, unwrap it in `classify`. Otherwise those failures count as `.failed`.
+The kit doesn't depend on any of those libraries: it looks at the errors an error stores or declares as its cause. `classify` still sees the library's own error first. Before 0.6.0, wrapped errors counted as `.failed` unless you unwrapped them in `classify`.
 
 | Failure | What Siri says |
 |---|---|
