@@ -56,7 +56,7 @@ SIRI_AI_PREVIEW=1 CP_CACHE_DIR="$PWD/.cp-cache" LANG=en_US.UTF-8 npx expo prebui
 ## Options
 
 ```json
-["expo-syrup-ai-kit", { "version": "0.5.0", "preview": true }]
+["expo-syrup-ai-kit", { "version": "0.6.0", "preview": true }]
 ```
 
 | Option | Default | What it does |
@@ -324,9 +324,16 @@ This package includes two agent skills:
 
 Install them with the other Syrup AI Kit skills, including `siri-ai`, the one to start from. In Claude Code: `/plugin marketplace add airowe/syrup-ai-kit`, then `/plugin install syrup-ai-kit@syrup-ai-kit`. In other agents: `npx skills add airowe/syrup-ai-kit`.
 
+## Upgrading from 0.5
+
+- **The plugin now installs SyrupAIKit 0.6.x by default.** It used to be 0.5.x. If your options set `"version"`, change it to `"0.6.0"`.
+- **Siri now says when the connection failed** if your networking library wraps the error, as Alamofire, Moya, Apollo and Swift OpenAPI do. Before, Siri gave the general failure answer. If your `classify` already handles those errors, nothing changes.
+
 ## Upgrading from 0.4
 
-- **The plugin now installs SyrupAIKit 0.5.x by default.** It used to be 0.4.x. If your options set `"version"`, change it to `"0.5.0"` to get the tool's name and time in outcome lines.
+The changes above apply too, and:
+
+- **Outcome lines now have the tool's name and time.** Your options need `"version"` 0.5.0 or later, or no `"version"`.
 - **Mark hand-written tools.** If a declaration passed to `tools` lists a tool you wrote yourself, add `"handWritten": true` to its entry, or the build fails with "invalid redeclaration".
 - **Prebuild stops on options it used to ignore:** unknown names, wrong kinds of value, and a second `expo-syrup-ai-kit` entry with options.
 - **`SIRI_AI_PREVIEW=true` and `yes` now turn the preview on.** Check your build profiles: such a build runs only on iOS 27.3 or later. `0`, `false` and `no` leave it off, and any other value stops an iOS prebuild.
